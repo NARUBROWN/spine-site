@@ -1,6 +1,8 @@
 # 설치와 첫 번째 앱
 
-Spine CLI `v0.4.4`로 코어 `v0.7.5`를 사용하는 HTTP 앱을 만듭니다. 설치 채널과 앱 의존성 채널은 [릴리스 채널 안내](/ko/community/release-channels)에서 확인하세요.
+Spine CLI `v0.4.6`으로 코어 `v0.7.6`을 사용하는 HTTP 앱을 만듭니다. 설치 채널과 앱 의존성 채널은 [릴리스 채널 안내](/ko/community/release-channels)에서 확인하세요.
+
+CLI v0.4.6에서 새 앱의 기본 의존성 채널은 설치한 CLI 태그를 따릅니다. 정식은 `main`, RC는 `rc`, Preview는 `preview`입니다. `--channel`로 직접 선택할 수 있습니다.
 
 ## 요구사항
 
@@ -19,7 +21,7 @@ go install github.com/NARUBROWN/spine-cli/cmd/spine@latest
 spine version
 ```
 
-`spine version`으로 설치된 버전을 확인합니다. 같은 CLI 버전을 재현하려면 설치 명령에 `@v0.4.4`를 지정하세요. `spine update`는 앱 의존성을 갱신합니다.
+`spine version`으로 설치된 버전을 확인합니다. 같은 CLI 버전을 재현하려면 설치 명령에 `@v0.4.6`을 지정하세요. `spine update`는 앱 의존성을 갱신합니다.
 
 ## 프로젝트 생성
 
@@ -31,7 +33,7 @@ spine doctor
 spine inspect
 ```
 
-CLI 레시피가 호환 버전을 선택합니다. go.mod에서 코어 0.7.5 API와 플랫폼 조합을 확인하세요. 기본 레이아웃은 layered-v1입니다. --validator playground는 BuildApplication에 검증기를 조립합니다. 기본 validator none은 태그 검증을 켜지 않습니다. 생성은 외부 앱 자원이나 리스너를 시작하지 않습니다.
+CLI 레시피가 호환 버전을 선택합니다. go.mod에서 코어 0.7.6 API와 플랫폼 조합을 확인하세요. 기본 레이아웃은 layered-v1입니다. --validator playground는 BuildApplication에 검증기를 조립합니다. 기본 validator none은 태그 검증을 켜지 않습니다. 생성은 외부 앱 자원이나 리스너를 시작하지 않습니다.
 
 ```text
 my-app/

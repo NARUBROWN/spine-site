@@ -6,10 +6,10 @@ This standalone example echoes to the current connection. Broadcasting needs a s
 
 ```sh
 go mod init example.com/spine-websocket
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
 ```
 
-Save as main.go with Go 1.26 or later. Select HTTP and Gorilla separately. WebSocket message DTOs do not use the HTTP Body wrapper. ws.Send takes three arguments: standard context, message type and []byte, and sends only to the current connection. Do not retain request contexts or internal sender keys.
+Save this as `main.go` with Go 1.26 or later. The `r.WS` callback reads each frame from `input.Message[T].Value` and replies to its connection ID through the injected `ws.Sender`.
 
 ```go
 package main
@@ -23,6 +23,7 @@ import (
 	"github.com/NARUBROWN/spine/pkg/boot"
 	"github.com/NARUBROWN/spine/pkg/constructor"
 	"github.com/NARUBROWN/spine/pkg/httpx"
+	"github.com/NARUBROWN/spine/pkg/input"
 	spinectx "github.com/NARUBROWN/spine/pkg/spine"
 	"github.com/NARUBROWN/spine/pkg/ws"
 	"log"
@@ -48,26 +49,29 @@ func (*HealthController) RegisterRoutes(r *api.Registry) {
 	})
 }
 
-type ChatSocket struct{}
+type ChatSocket struct{ sender ws.Sender }
 
-func (*ChatSocket) Constructor() *ChatSocket { return &ChatSocket{} }
-func (*ChatSocket) Handle(ctx spinectx.Ctx, id ws.ConnectionID, message ChatMessage) error {
-	text := strings.TrimSpace(message.Message)
-	if text == "" {
-		return nil
-	}
-	payload, err := json.Marshal(ChatEvent{Type: "message", From: id.Value, Message: text, At: time.Now().UTC().Format(time.RFC3339)})
-	if err != nil {
-		return err
-	}
-	return ws.Send(ctx.ExecutionContext().Context(), ws.TextMessage, payload)
+func (*ChatSocket) Constructor(sender ws.Sender) *ChatSocket {
+	return &ChatSocket{sender: sender}
 }
+
+func (c *ChatSocket) RegisterRoutes(r *api.Registry) {
+	r.WS("/ws/chat", func(ctx spinectx.WebSocketCtx, id ws.ConnectionID, msg input.Message[ChatMessage]) error {
+		text := strings.TrimSpace(msg.Value.Message)
+		if text == "" {
+			return nil
+		}
+		payload, err := json.Marshal(ChatEvent{Type: "message", From: id.Value, Message: text, At: time.Now().UTC().Format(time.RFC3339)})
+		if err != nil {
+			return err
+		}
+		return c.sender.Send(ctx, id.Value, ws.TextMessage, payload)
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	app := spine.New(echoplatform.Option(), gorillaplatform.Option())
-	app.Constructor(constructor.Controller(&HealthController{}), constructor.Custom(&ChatSocket{}))
-	if err := app.WebSocket().Register("/ws/chat", (*ChatSocket).Handle); err != nil {
-		return nil, boot.Options{}, err
-	}
+	app.Constructor(constructor.Controller(&HealthController{}), constructor.Controller(&ChatSocket{}))
 	return app, boot.Options{Address: ":8080", EnableGracefulShutdown: true, HTTP: &boot.HTTPOptions{
 		WebSocket: boot.WebSocketOptions{MaxConnections: 1024, MaxMessageBytes: 1 << 20,
 			HandshakeTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 10 * time.Second, PingInterval: 30 * time.Second},
@@ -87,6 +91,8 @@ func main() {
 }
 ```
 
+A missing connection returns `ws.ErrConnectionNotFound`. Shutdown rejects new sends with `ws.ErrSenderClosed`. Success confirms a server write. Define an acknowledgement message if you need proof of client processing.
+
 ```sh
 go run .
 ```
@@ -103,7 +109,7 @@ socket.onopen = () => socket.send(JSON.stringify({ message: 'hello' }))
 
 ## Authentication and limits
 
-Authenticate handshakes in WebSocketHandshakeInterceptor.PreHandshake; message PreHandle alone does not protect upgrades. Without AllowedOrigins, requests with Origin require same origin; clients without Origin are allowed. Configure exact origins, trusted proxies and connection limits for production.
+Register connection checks with `api.WebSocketUpgradeInterceptors(auth)`. Use `api.WebSocketInterceptors(limit)` for per-frame checks.
 
 ## References
 

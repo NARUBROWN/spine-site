@@ -6,10 +6,10 @@
 
 ```sh
 go mod init example.com/spine-websocket
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
 ```
 
-使用 Go 1.26 以上版本儲存為 main.go，分別選擇 HTTP 與 Gorilla。WebSocket 訊息 DTO 不使用 HTTP Body 包裝。ws.Send 接收標準上下文、訊息型別、[]byte 三個參數，只傳送給目前連線。不要保留請求上下文或內部 sender 鍵。
+使用 Go 1.26 以上版本，將程式碼儲存為 `main.go`。`r.WS` 回呼逐幀讀取 `input.Message[T].Value`，透過注入的 `ws.Sender` 向指定連線回覆。
 
 ```go
 package main
@@ -23,6 +23,7 @@ import (
 	"github.com/NARUBROWN/spine/pkg/boot"
 	"github.com/NARUBROWN/spine/pkg/constructor"
 	"github.com/NARUBROWN/spine/pkg/httpx"
+	"github.com/NARUBROWN/spine/pkg/input"
 	spinectx "github.com/NARUBROWN/spine/pkg/spine"
 	"github.com/NARUBROWN/spine/pkg/ws"
 	"log"
@@ -48,26 +49,29 @@ func (*HealthController) RegisterRoutes(r *api.Registry) {
 	})
 }
 
-type ChatSocket struct{}
+type ChatSocket struct{ sender ws.Sender }
 
-func (*ChatSocket) Constructor() *ChatSocket { return &ChatSocket{} }
-func (*ChatSocket) Handle(ctx spinectx.Ctx, id ws.ConnectionID, message ChatMessage) error {
-	text := strings.TrimSpace(message.Message)
-	if text == "" {
-		return nil
-	}
-	payload, err := json.Marshal(ChatEvent{Type: "message", From: id.Value, Message: text, At: time.Now().UTC().Format(time.RFC3339)})
-	if err != nil {
-		return err
-	}
-	return ws.Send(ctx.ExecutionContext().Context(), ws.TextMessage, payload)
+func (*ChatSocket) Constructor(sender ws.Sender) *ChatSocket {
+	return &ChatSocket{sender: sender}
 }
+
+func (c *ChatSocket) RegisterRoutes(r *api.Registry) {
+	r.WS("/ws/chat", func(ctx spinectx.WebSocketCtx, id ws.ConnectionID, msg input.Message[ChatMessage]) error {
+		text := strings.TrimSpace(msg.Value.Message)
+		if text == "" {
+			return nil
+		}
+		payload, err := json.Marshal(ChatEvent{Type: "message", From: id.Value, Message: text, At: time.Now().UTC().Format(time.RFC3339)})
+		if err != nil {
+			return err
+		}
+		return c.sender.Send(ctx, id.Value, ws.TextMessage, payload)
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	app := spine.New(echoplatform.Option(), gorillaplatform.Option())
-	app.Constructor(constructor.Controller(&HealthController{}), constructor.Custom(&ChatSocket{}))
-	if err := app.WebSocket().Register("/ws/chat", (*ChatSocket).Handle); err != nil {
-		return nil, boot.Options{}, err
-	}
+	app.Constructor(constructor.Controller(&HealthController{}), constructor.Controller(&ChatSocket{}))
 	return app, boot.Options{Address: ":8080", EnableGracefulShutdown: true, HTTP: &boot.HTTPOptions{
 		WebSocket: boot.WebSocketOptions{MaxConnections: 1024, MaxMessageBytes: 1 << 20,
 			HandshakeTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 10 * time.Second, PingInterval: 30 * time.Second},
@@ -87,6 +91,8 @@ func main() {
 }
 ```
 
+連線不存在時回傳 `ws.ErrConnectionNotFound`，關閉期間回傳 `ws.ErrSenderClosed`。傳送成功表示伺服器完成寫入。如需確認用戶端已處理，請定義確認訊息。
+
 ```sh
 go run .
 ```
@@ -103,7 +109,7 @@ socket.onopen = () => socket.send(JSON.stringify({ message: 'hello' }))
 
 ## 驗證與限制
 
-握手驗證在 WebSocketHandshakeInterceptor.PreHandshake 執行，僅訊息 PreHandle 無法保護升級。未設定 AllowedOrigins 時，含 Origin 的請求須同源，無 Origin 的用戶端允許連線。正式環境設定精確 Origin、可信代理與連線限制。
+使用 `api.WebSocketUpgradeInterceptors(auth)` 註冊連線驗證，使用 `api.WebSocketInterceptors(limit)` 逐幀檢查。
 
 ## 參考
 

@@ -4,7 +4,7 @@
 
 ## 開始前的準備
 
-依照[安裝指南](/zh-Hant/learn/getting-started/installation)安裝正式版 Spine CLI。本範例使用 CLI `v0.4.4` 和核心 `v0.7.5`。
+依照[安裝指南](/zh-Hant/learn/getting-started/installation)安裝正式版 Spine CLI。本範例使用 CLI `v0.4.6` 和核心 `v0.7.6`。
 
 伺服器程序結束後，已儲存的使用者資料就會消失。
 

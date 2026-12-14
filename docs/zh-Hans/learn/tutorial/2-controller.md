@@ -8,7 +8,7 @@
 
 ```sh
 go mod init example.com/spine-tutorial
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1
 ```
 
 ## 输入来源与名称

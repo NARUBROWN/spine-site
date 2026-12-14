@@ -1,6 +1,6 @@
 # Release channels and installation
 
-For current API usage, see the [0.7.5 migration guide](/en/learn/migration/v0.7.5). Publication details and past release records below refer to their individual tags.
+For current API usage, see the [0.7.6 migration guide](/en/learn/migration/v0.7.6). Publication details and past release records below refer to their individual tags.
 
 Spine and its CLI progress through Preview, RC, and stable (Production) releases. Choose a CLI channel according to whether you want to try new work, validate a release candidate, or use a stable version.
 
@@ -49,7 +49,7 @@ This installs the current RC branch. Preview changes appear after promotion; ear
 
 ## CLI channels and application dependencies {#dependencies}
 
-The installed CLI and application dependency channel are independent. Since CLI `v0.4.3`, new projects default to `main`, including interactive creation. `rc` selects RC or higher stable tags, and `preview` queries Preview branches. Existing project channels do not change automatically.
+With CLI v0.4.6, new apps follow the installed CLI tag. Stable defaults to `main`, RC to `rc` and Preview to `preview`. Override the default with `--channel`.
 
 ```bash
 spine new channel-check --module example.com/channel-check --channel main
@@ -95,10 +95,10 @@ See [Current Release](/en/community/changelog) for tags and published versions. 
 
 ## Pin or restore a version {#pin}
 
-For CI and production, pin an actually published CLI tag and version application source, `go.mod`, and `go.sum` together. A CLI tag pins the tool’s code only. The dynamic Preview recipe still resolves `@preview` when the same CLI runs `new` or `update`, so reproduce an app from its saved source and dependencies. This example pins the published stable CLI `v0.4.4`; it does not select the latest version.
+For CI and production, pin an actually published CLI tag and version application source, `go.mod`, and `go.sum` together. A CLI tag pins the tool’s code only. The dynamic Preview recipe still resolves `@preview` when the same CLI runs `new` or `update`, so reproduce an app from its saved source and dependencies. This example pins the published stable CLI `v0.4.6`; it does not select the latest version.
 
 ```bash
-go install github.com/NARUBROWN/spine-cli/cmd/spine@v0.4.4
+go install github.com/NARUBROWN/spine-cli/cmd/spine@v0.4.6
 spine version
 ```
 

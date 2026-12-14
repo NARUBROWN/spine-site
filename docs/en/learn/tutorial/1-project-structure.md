@@ -4,7 +4,7 @@ Use the default layered-v1 layout to separate assembly, HTTP controllers and sta
 
 ## Create the project
 
-Create an app with Spine CLI `v0.4.4`. Check the core and platform versions in the generated `go.mod`.
+Create an app with Spine CLI `v0.4.6`. Check the core and platform versions in the generated `go.mod`.
 
 ```sh
 spine new my-app --module example.com/my-app --channel main --validator playground --no-interactive

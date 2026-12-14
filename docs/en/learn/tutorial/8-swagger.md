@@ -6,7 +6,7 @@ Serve runtime OpenAPI JSON, embedded Swagger UI and ReDoc. Check both the schema
 
 ```sh
 go mod init example.com/spine-openapi
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 ```
 
 Register playground.New() with WithValidator in BuildApplication. Required tags are checked automatically on requests and described as required in the schema. OpenAPI itself does not validate requests; arbitrary DTO Validate methods are neither called nor documented automatically.
@@ -98,3 +98,7 @@ spine contract export --format openapi --output openapi.json
 ## Next steps
 
 [OpenAPI reference](/en/reference/api/openapi) / [Validation](/en/learn/tutorial/7-error-handling#validation-modes)
+
+## JSON Schema `if` / `then`
+
+When a validator describes conditional requirements, the request schema includes `if` and `then`. For example, a card number may be required only for card payments. The validator enforces the rule at runtime.

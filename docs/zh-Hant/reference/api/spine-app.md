@@ -1,7 +1,7 @@
 # spine.App API
 
-::: info 0.7.5
-本文以 0.7.5 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
+::: info 0.7.6
+本文以 0.7.6 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
 :::
 
 介紹應用組裝、執行與準備結果的資源所有權。以下片段假設應用已具備所需型別與匯入。
@@ -37,7 +37,15 @@ func BuildApplication() (spine.App, boot.Options, error) {
 
 ## 建構契約 {#constructors}
 
-物件實作 Constructor(dependencies...) *Self 並透過角色標記註冊，不複製標記物件的欄位。Custom 也接受回傳單一值的外部工廠函式。不支援 (T, error) 或可變參數，支援一般切片參數。檢查重複、缺漏、循環及介面提供者歧義。執行個體在應用中共用，不會自動呼叫任意 DI 物件的 Close。
+建構方法和傳給 `constructor.Custom` 的函式可回傳 `T` 或 `(T, error)`。發生錯誤時停止準備。不支援可變參數。介面優先比對回傳型別，否則必須只有一個可指派的提供者。
+
+使用 `spine.WithShutdownHook` 註冊清理函式。應用程式在關閉發布端前依註冊順序執行，不會自動呼叫任意 `Close` 方法。
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## 控制器與路由 {#routes}
 
@@ -74,6 +82,8 @@ type App interface {
 	Route(string, string, any, ...api.Option)
 	Interceptor(...core.Interceptor)
 	InterceptorFor(boot.InterceptorScope, ...core.Interceptor)
+	WebSocketInterceptor(...core.WebSocketInterceptor)
+	WebSocketUpgradeInterceptor(...core.WebSocketUpgradeInterceptor)
 	RegisterTransport(core.CustomTransport)
 	Validate(boot.Options) error
 	Prepare(context.Context, boot.Options) (PreparedApplication, error)
@@ -127,3 +137,11 @@ options := boot.Options{
 | WebSocket | boot.WebSocketOptions |
 
 TLS 傳入已載入憑證的 tls.Config，nil 使用明文 HTTP。DisableRecover 取決於平台能力。multipart 記憶體預算不代表請求總記憶體上限。限制、WebSocket 與傳輸安全參見[安全設定](/zh-Hant/reference/security-configuration)，規格設定參見 [OpenAPI](/zh-Hant/reference/api/openapi)。
+
+## WebSocket
+
+使用 `api.WebSocketUpgradeInterceptors(auth)` 註冊連線驗證，使用 `api.WebSocketInterceptors(limit)` 逐幀檢查。
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/zh-Hant/reference/examples/msa) / [WebSocket](/zh-Hant/reference/examples/websocket) / [BeforeUpgrade](/zh-Hant/reference/security-configuration) / [DI](/zh-Hant/learn/tutorial/5-database)

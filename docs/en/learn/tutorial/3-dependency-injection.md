@@ -89,7 +89,15 @@ Creation follows dependency order regardless of registration order and returns h
 app.Constructor(constructor.Custom(database.NewDB))
 ```
 
-For example, database.NewDB has signature func NewDB() *bun.DB. Object and function constructors support one return value. (T, error) and variadic parameters are rejected; ordinary []T parameters are supported. Interfaces prefer an exact-return-type provider, otherwise exactly one assignable provider is required.
+Constructor methods and factories passed to `constructor.Custom` can return `T` or `(T, error)`. An error stops preparation. Variadic parameters are unsupported. Interface resolution prefers an exact match, then a single assignable provider.
+
+Register cleanup through `spine.WithShutdownHook`. The app runs hooks in registration order before closing the publisher. It does not call arbitrary `Close` methods automatically.
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## Validation and lifetime
 

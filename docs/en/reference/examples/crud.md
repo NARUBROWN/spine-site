@@ -4,7 +4,7 @@ Build an HTTP API to create, list, retrieve, update, and delete users. The examp
 
 ## Prerequisites
 
-Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.4` and core `v0.7.5`.
+Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.6` and core `v0.7.6`.
 
 Stored users disappear when the server process stops.
 

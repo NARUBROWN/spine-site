@@ -1,7 +1,7 @@
 # 実行パイプライン
 
-::: info 0.7.5
-0.7.5 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
+::: info 0.7.6
+0.7.6 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
 :::
 
 ## 実行順序 {#order}
@@ -75,7 +75,7 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 }
 ```
 
-この例を使うには、Auth と Audit のインターセプターを DI に登録します。同じポリシーをグローバルとルートに重複適用しないでください。役割登録は DI の提供で、適用範囲は別です。子グループは設定を継承し、ルートのオプションは追加されます。グローバル範囲は InterceptorHTTP、InterceptorWebSocket、InterceptorAll で、All と app.Interceptor は HTTP と WS メッセージに適用します。
+Auth と Audit を DI に登録します。ルートはグループの設定を継承し、Auth が先に実行されます。WebSocket を併用する場合、HTTP の範囲を `app.InterceptorFor(boot.InterceptorHTTP, ...)` で指定します。
 
 <span id="error-responses"></span>
 
@@ -84,3 +84,11 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 ハンドラーとインターセプターがともに失敗した場合、HTTP 応答はインターセプターのエラーを優先します。最後に失敗した BeforeResponse が応答を決め、以前のエラーも完了フックに保持します。HTTPError は 400～599 のみで、一般エラーや不正なステータスは内部情報を隠した 500 です。DB コミット、イベント発行、ソケット送信は一つの原子的トランザクションではありません。
 
 [完全な例](/ja/learn/tutorial/4-interceptor) | [トランザクション](/ja/learn/tutorial/6-transaction)
+
+## WebSocket
+
+接続認証は `api.WebSocketUpgradeInterceptors(auth)`、フレームごとの検査は `api.WebSocketInterceptors(limit)` で登録します。
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/ja/reference/examples/msa) / [WebSocket](/ja/reference/examples/websocket) / [BeforeUpgrade](/ja/reference/security-configuration) / [DI](/ja/learn/tutorial/5-database)

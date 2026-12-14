@@ -1,6 +1,8 @@
 # 安装与首个应用
 
-使用 Spine CLI `v0.4.4` 创建基于核心 `v0.7.5` 的 HTTP 应用。CLI 安装通道和应用依赖通道见[发布通道](/zh-Hans/community/release-channels)。
+使用 Spine CLI `v0.4.6` 创建基于核心 `v0.7.6` 的 HTTP 应用。CLI 安装通道和应用依赖通道见[发布通道](/zh-Hans/community/release-channels)。
+
+CLI v0.4.6 根据已安装的 CLI 标签选择新项目的依赖渠道。正式版使用 `main`，RC 使用 `rc`，Preview 使用 `preview`。可用 `--channel` 覆盖默认值。
 
 ## 要求
 
@@ -19,7 +21,7 @@ go install github.com/NARUBROWN/spine-cli/cmd/spine@latest
 spine version
 ```
 
-用 `spine version` 确认已安装的版本。要复现此 CLI 版本，请在安装命令中指定 `@v0.4.4`。`spine update` 用于更新应用依赖。
+用 `spine version` 确认已安装的版本。要复现此 CLI 版本，请在安装命令中指定 `@v0.4.6`。`spine update` 用于更新应用依赖。
 
 ## 创建项目
 
@@ -31,7 +33,7 @@ spine doctor
 spine inspect
 ```
 
-CLI 配方选择兼容版本，请在 go.mod 确认核心 0.7.5 API 及平台组合。默认布局为 layered-v1。--validator playground 在 BuildApplication 组装验证器，默认 validator none 不启用标签验证。生成过程不启动应用资源或监听器。
+CLI 配方选择兼容版本，请在 go.mod 确认核心 0.7.6 API 及平台组合。默认布局为 layered-v1。--validator playground 在 BuildApplication 组装验证器，默认 validator none 不启用标签验证。生成过程不启动应用资源或监听器。
 
 ```text
 my-app/

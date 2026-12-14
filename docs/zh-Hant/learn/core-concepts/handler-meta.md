@@ -1,7 +1,7 @@
 # 處理器中繼資料
 
-::: info 0.7.5
-本文以 0.7.5 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
+::: info 0.7.6
+本文以 0.7.6 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
 :::
 
 `core.HandlerMeta` 是處理器資訊的副本，不能修改執行註冊或 writer。

@@ -109,7 +109,7 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 }
 ```
 
-이 예제를 적용하려면 Auth와 Audit 인터셉터를 DI에 등록합니다. GET /users는 Auth, DELETE /users/:id는 Auth 다음 Audit을 실행합니다. 하위 그룹은 상위 인터셉터를 상속하고 라우트 옵션은 추가됩니다. HTTP 전역은 InterceptorFor(boot.InterceptorHTTP, ...), HTTP와 WebSocket 전체는 app.Interceptor 또는 InterceptorAll입니다. 같은 인증을 중복 적용하지 않습니다.
+Auth와 Audit을 DI에 등록하면 그룹 정책을 상속한 라우트에서 Auth가 먼저 실행됩니다. HTTP와 WebSocket을 함께 사용하면 HTTP 전역 훅의 범위를 `app.InterceptorFor(boot.InterceptorHTTP, ...)`로 명시하세요.
 
 ## 요청 확인
 
@@ -162,3 +162,11 @@ BeforeResponse 오류는 핸들러 오류보다 응답에 우선합니다. 여�
 ## 다음 단계
 
 [트랜잭션](/ko/learn/tutorial/6-transaction) / [오류 처리](/ko/learn/tutorial/7-error-handling)
+
+## WebSocket
+
+연결 인증은 `api.WebSocketUpgradeInterceptors(auth)`로 등록합니다. `api.WebSocketInterceptors(limit)`는 프레임별로 실행됩니다.
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/ko/reference/examples/msa) / [WebSocket](/ko/reference/examples/websocket) / [BeforeUpgrade](/ko/reference/security-configuration) / [DI](/ko/learn/tutorial/5-database)

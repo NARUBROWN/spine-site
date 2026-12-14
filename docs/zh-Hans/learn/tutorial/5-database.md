@@ -8,7 +8,7 @@
 
 ```sh
 go mod init example.com/my-app
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 go get github.com/uptrace/bun@v1.2.16 github.com/uptrace/bun/dialect/mysqldialect@v1.2.16 github.com/go-sql-driver/mysql@v1.9.3
 ```
 
@@ -21,6 +21,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"errors"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect/mysqldialect"
@@ -28,26 +29,30 @@ import (
 	"time"
 )
 
-func NewDB() *bun.DB {
+func NewDB() (*bun.DB, error) {
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
-		panic("DATABASE_URL is required")
+		return nil, errors.New("DATABASE_URL is required")
 	}
 	sqlDB, err := sql.Open("mysql", dsn)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := sqlDB.PingContext(ctx); err != nil {
 		_ = sqlDB.Close()
-		panic(err)
+		return nil, err
 	}
-	return bun.NewDB(sqlDB, mysqldialect.New())
+	return bun.NewDB(sqlDB, mysqldialect.New()), nil
+}
+
+func CloseDB(ctx context.Context, db *bun.DB) error {
+	return db.Close()
 }
 ```
 
-NewDB 在 DI 准备阶段检查连接，只返回一个 *bun.DB，初始化 panic 导致准备失败。不会自动调用任意 DI Close。应用所有者负责关闭连接，生产资源管理器不在此例范围内。
+使用 `spine.WithShutdownHook` 注册清理函数。应用在关闭发布端前按注册顺序执行，不会自动调用任意 `Close` 方法。
 
 ## 用户模型
 
@@ -186,7 +191,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 	if err != nil {
 		return nil, boot.Options{}, err
 	}
-	app := spine.New(echoplatform.Option(), spine.WithValidator(engine))
+	app := spine.New(echoplatform.Option(), spine.WithValidator(engine), spine.WithShutdownHook(database.CloseDB))
 	app.Constructor(
 		constructor.Custom(database.NewDB),
 		constructor.Repository(&repository.UserRepository{}),

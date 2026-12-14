@@ -1,10 +1,20 @@
 # Release notes
 
-For current API usage, see the [0.7.5 migration guide](/en/learn/migration/v0.7.5). Publication details and past release records below refer to their individual tags.
+For current API usage, see the [0.7.6 migration guide](/en/learn/migration/v0.7.6). Publication details and past release records below refer to their individual tags.
 
 See the [version catalog](/en/community/versions) for the latest tags and next target versions.
 
 See [Release channels and installation](/en/community/release-channels) to choose Preview, RC, or stable and understand the publication process.
+
+## Spine v0.7.6 / CLI v0.4.6
+
+HTTP provides a `spinectx.Ctx` per request. WebSocket supplies a `spinectx.WebSocketCtx` per frame and consumers receive a `spinectx.EventCtx` per delivery. Both message contexts implement `context.Context` and can be passed directly to services.
+
+The injected `publish.Publisher` sends immediately. Its `Event` method waits for all publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
+
+With CLI v0.4.6, new apps follow the installed CLI tag. Stable defaults to `main`, RC to `rc` and Preview to `preview`. Override the default with `--channel`.
+
+[Migrate to 0.7.6](/en/learn/migration/v0.7.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

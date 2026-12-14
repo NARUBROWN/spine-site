@@ -4,7 +4,7 @@
 
 ## 프로젝트 생성
 
-Spine CLI `v0.4.4`로 앱을 만듭니다. 생성된 `go.mod`에서 코어와 플랫폼 버전을 확인하세요.
+Spine CLI `v0.4.6`으로 앱을 만듭니다. 생성된 `go.mod`에서 코어와 플랫폼 버전을 확인하세요.
 
 ```sh
 spine new my-app --module example.com/my-app --channel main --validator playground --no-interactive

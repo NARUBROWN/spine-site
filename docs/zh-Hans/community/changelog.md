@@ -1,10 +1,20 @@
 # 发布说明
 
-当前 API 用法参见 [0.7.5 迁移指南](/zh-Hans/learn/migration/v0.7.5)。下方发布信息与历史记录以各自标签为准。
+当前 API 用法参见 [0.7.6 迁移指南](/zh-Hans/learn/migration/v0.7.6)。下方发布信息与历史记录以各自标签为准。
 
 最新标签和下一目标版本请查看[版本概览](/zh-Hans/community/versions)。
 
 Preview、RC、稳定版的选择与发布流程，请参阅[发布渠道与安装](/zh-Hans/community/release-channels)。
+
+## Spine v0.7.6 / CLI v0.4.6
+
+HTTP 每个请求使用 `spinectx.Ctx`，WebSocket 每帧使用 `spinectx.WebSocketCtx`，消费者每次投递使用 `spinectx.EventCtx`。后两者实现了 `context.Context`，可直接传给服务。
+
+应用注入的 `publish.Publisher` 的 `Event` 会立即发送并等待所有发布端返回结果。请处理返回的错误。后续响应失败也无法撤销已发送的事件。
+
+CLI v0.4.6 根据已安装的 CLI 标签选择新项目的依赖渠道。正式版使用 `main`，RC 使用 `rc`，Preview 使用 `preview`。可用 `--channel` 覆盖默认值。
+
+[迁移到 0.7.6](/zh-Hans/learn/migration/v0.7.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

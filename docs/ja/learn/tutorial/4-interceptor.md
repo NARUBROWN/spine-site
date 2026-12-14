@@ -109,7 +109,7 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 }
 ```
 
-この例を使うには、Auth と Audit のインターセプターを DI に登録します。GET /users は Auth、DELETE /users/:id は Auth の後に Audit を実行します。子グループは親を継承し、ルート設定は追加されます。HTTP 全体は InterceptorFor(boot.InterceptorHTTP, ...)、HTTP と WebSocket 全体は app.Interceptor または InterceptorAll です。同じ認証を重複適用しないでください。
+Auth と Audit を DI に登録します。ルートはグループの設定を継承し、Auth が先に実行されます。WebSocket を併用する場合、HTTP の範囲を `app.InterceptorFor(boot.InterceptorHTTP, ...)` で指定します。
 
 ## リクエスト確認
 
@@ -162,3 +162,11 @@ BeforeResponse のエラーは応答でハンドラーのエラーに優先し�
 ## 次のステップ
 
 [トランザクション](/ja/learn/tutorial/6-transaction) / [エラー処理](/ja/learn/tutorial/7-error-handling)
+
+## WebSocket
+
+接続認証は `api.WebSocketUpgradeInterceptors(auth)`、フレームごとの検査は `api.WebSocketInterceptors(limit)` で登録します。
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/ja/reference/examples/msa) / [WebSocket](/ja/reference/examples/websocket) / [BeforeUpgrade](/ja/reference/security-configuration) / [DI](/ja/learn/tutorial/5-database)

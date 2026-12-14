@@ -89,7 +89,15 @@ curl http://localhost:8080/greeting
 app.Constructor(constructor.Custom(database.NewDB))
 ```
 
-database.NewDB の例は func NewDB() *bun.DB です。オブジェクトと関数の生成子は戻り値一つに対応します。(T, error) と可変長引数は拒否し、通常の []T 引数は使用できます。インターフェースは戻り型が一致する提供者を優先し、なければ代入可能な提供者が一つ必要です。
+生成メソッドと `constructor.Custom` に渡す関数は `T` または `(T, error)` を返せます。エラーがあれば準備を中止します。可変長引数は使えません。インターフェースは完全一致を優先し、なければ代入可能な候補が一つ必要です。
+
+終了処理は `spine.WithShutdownHook` で登録します。発行元を閉じる前に登録順で実行されます。任意の `Close` は自動実行されません。
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## 検証と寿命
 

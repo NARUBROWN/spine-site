@@ -8,7 +8,7 @@ Go 1.26 以降と MySQL を用意し、example.com/my-app に示したファイ�
 
 ```sh
 go mod init example.com/my-app
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 go get github.com/uptrace/bun@v1.2.16 github.com/uptrace/bun/dialect/mysqldialect@v1.2.16 github.com/go-sql-driver/mysql@v1.9.3
 ```
 
@@ -21,6 +21,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"errors"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect/mysqldialect"
@@ -28,26 +29,30 @@ import (
 	"time"
 )
 
-func NewDB() *bun.DB {
+func NewDB() (*bun.DB, error) {
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
-		panic("DATABASE_URL is required")
+		return nil, errors.New("DATABASE_URL is required")
 	}
 	sqlDB, err := sql.Open("mysql", dsn)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := sqlDB.PingContext(ctx); err != nil {
 		_ = sqlDB.Close()
-		panic(err)
+		return nil, err
 	}
-	return bun.NewDB(sqlDB, mysqldialect.New())
+	return bun.NewDB(sqlDB, mysqldialect.New()), nil
+}
+
+func CloseDB(ctx context.Context, db *bun.DB) error {
+	return db.Close()
 }
 ```
 
-NewDB は DI 準備時に接続を確認します。戻り値は *bun.DB 一つで、初期化パニックは準備失敗になります。任意の DI Close は自動実行しません。接続終了はアプリ所有者の責任で、運用向け資源管理はこの例の範囲外です。
+終了処理は `spine.WithShutdownHook` で登録します。発行元を閉じる前に登録順で実行されます。任意の `Close` は自動実行されません。
 
 ## ユーザーモデル
 
@@ -186,7 +191,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 	if err != nil {
 		return nil, boot.Options{}, err
 	}
-	app := spine.New(echoplatform.Option(), spine.WithValidator(engine))
+	app := spine.New(echoplatform.Option(), spine.WithValidator(engine), spine.WithShutdownHook(database.CloseDB))
 	app.Constructor(
 		constructor.Custom(database.NewDB),
 		constructor.Repository(&repository.UserRepository{}),

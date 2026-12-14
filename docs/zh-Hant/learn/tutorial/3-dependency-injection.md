@@ -89,7 +89,15 @@ curl http://localhost:8080/greeting
 app.Constructor(constructor.Custom(database.NewDB))
 ```
 
-例如 database.NewDB 的簽章為 func NewDB() *bun.DB。物件與函式建構器只支援一個回傳值。拒絕 (T, error) 與可變參數，允許一般 []T 參數。介面優先符合回傳型別完全一致的提供者，否則必須只有一個可指派的提供者。
+建構方法和傳給 `constructor.Custom` 的函式可回傳 `T` 或 `(T, error)`。發生錯誤時停止準備。不支援可變參數。介面優先比對回傳型別，否則必須只有一個可指派的提供者。
+
+使用 `spine.WithShutdownHook` 註冊清理函式。應用程式在關閉發布端前依註冊順序執行，不會自動呼叫任意 `Close` 方法。
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## 驗證與生命週期
 

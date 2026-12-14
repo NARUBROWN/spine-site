@@ -4,7 +4,7 @@
 
 ## 开始前的准备
 
-按[安装指南](/zh-Hans/learn/getting-started/installation)安装正式版 Spine CLI。本示例使用 CLI `v0.4.4` 和核心 `v0.7.5`。
+按[安装指南](/zh-Hans/learn/getting-started/installation)安装正式版 Spine CLI。本示例使用 CLI `v0.4.6` 和核心 `v0.7.6`。
 
 服务器进程结束后，保存的用户数据会消失。
 

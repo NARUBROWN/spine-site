@@ -6,10 +6,10 @@
 
 ```sh
 go mod init example.com/spine-websocket
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
 ```
 
-Go 1.26 이상에서 main.go로 저장합니다. HTTP와 Gorilla를 따로 선택합니다. WebSocket 메시지 DTO는 HTTP Body 래퍼 없이 받습니다. ws.Send는 표준 컨텍스트, 메시지 종류, []byte 세 인자를 받으며 현재 연결에만 보냅니다. 요청 컨텍스트나 내부 sender 키를 보관하지 않습니다.
+Go 1.26 이상에서 다음 코드를 `main.go`로 저장하세요. `r.WS`는 프레임마다 콜백을 실행합니다. `input.Message[T]`의 `Value`를 읽고 앱이 주입한 `ws.Sender`로 해당 연결에 응답합니다.
 
 ```go
 package main
@@ -23,6 +23,7 @@ import (
 	"github.com/NARUBROWN/spine/pkg/boot"
 	"github.com/NARUBROWN/spine/pkg/constructor"
 	"github.com/NARUBROWN/spine/pkg/httpx"
+	"github.com/NARUBROWN/spine/pkg/input"
 	spinectx "github.com/NARUBROWN/spine/pkg/spine"
 	"github.com/NARUBROWN/spine/pkg/ws"
 	"log"
@@ -48,26 +49,29 @@ func (*HealthController) RegisterRoutes(r *api.Registry) {
 	})
 }
 
-type ChatSocket struct{}
+type ChatSocket struct{ sender ws.Sender }
 
-func (*ChatSocket) Constructor() *ChatSocket { return &ChatSocket{} }
-func (*ChatSocket) Handle(ctx spinectx.Ctx, id ws.ConnectionID, message ChatMessage) error {
-	text := strings.TrimSpace(message.Message)
-	if text == "" {
-		return nil
-	}
-	payload, err := json.Marshal(ChatEvent{Type: "message", From: id.Value, Message: text, At: time.Now().UTC().Format(time.RFC3339)})
-	if err != nil {
-		return err
-	}
-	return ws.Send(ctx.ExecutionContext().Context(), ws.TextMessage, payload)
+func (*ChatSocket) Constructor(sender ws.Sender) *ChatSocket {
+	return &ChatSocket{sender: sender}
 }
+
+func (c *ChatSocket) RegisterRoutes(r *api.Registry) {
+	r.WS("/ws/chat", func(ctx spinectx.WebSocketCtx, id ws.ConnectionID, msg input.Message[ChatMessage]) error {
+		text := strings.TrimSpace(msg.Value.Message)
+		if text == "" {
+			return nil
+		}
+		payload, err := json.Marshal(ChatEvent{Type: "message", From: id.Value, Message: text, At: time.Now().UTC().Format(time.RFC3339)})
+		if err != nil {
+			return err
+		}
+		return c.sender.Send(ctx, id.Value, ws.TextMessage, payload)
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	app := spine.New(echoplatform.Option(), gorillaplatform.Option())
-	app.Constructor(constructor.Controller(&HealthController{}), constructor.Custom(&ChatSocket{}))
-	if err := app.WebSocket().Register("/ws/chat", (*ChatSocket).Handle); err != nil {
-		return nil, boot.Options{}, err
-	}
+	app.Constructor(constructor.Controller(&HealthController{}), constructor.Controller(&ChatSocket{}))
 	return app, boot.Options{Address: ":8080", EnableGracefulShutdown: true, HTTP: &boot.HTTPOptions{
 		WebSocket: boot.WebSocketOptions{MaxConnections: 1024, MaxMessageBytes: 1 << 20,
 			HandshakeTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 10 * time.Second, PingInterval: 30 * time.Second},
@@ -87,6 +91,8 @@ func main() {
 }
 ```
 
+연결이 없으면 `ws.ErrConnectionNotFound`, 종료 중에는 `ws.ErrSenderClosed`가 반환됩니다. 전송 성공은 서버의 쓰기 완료를 의미합니다. 클라이언트의 처리 결과가 필요하면 별도의 확인 메시지를 정의하세요.
+
 ```sh
 go run .
 ```
@@ -103,7 +109,7 @@ socket.onopen = () => socket.send(JSON.stringify({ message: 'hello' }))
 
 ## 인증과 제한
 
-핸드셰이크 인증은 WebSocketHandshakeInterceptor.PreHandshake에서 수행합니다. 메시지 PreHandle만으로 업그레이드를 보호하지 못합니다. AllowedOrigins가 없으면 Origin이 있는 요청은 동일 출처가 필요하며 Origin 없는 클라이언트는 허용합니다. 운영에서는 정확한 Origin, 신뢰 프록시와 연결 제한을 설정합니다.
+연결 인증은 `api.WebSocketUpgradeInterceptors(auth)`로 등록합니다. `api.WebSocketInterceptors(limit)`는 프레임별로 실행됩니다.
 
 ## 참조
 

@@ -1,8 +1,8 @@
-# Spine 0.7.5 API guide
+# Spine 0.7.6 API guide
 
 > Assemble once in BuildApplication, declare input sources, use public context views, and verify real behavior.
 
-This guide targets Spine core v0.7.5 and CLI v0.4.4. Check /en/community/versions for published tags and compatible platform versions. CLI installation and app dependency channels are independent. Use Go 1.26 or later for the examples, and honor the selected modules' go directives. Preserve source, go.mod and go.sum.
+This guide targets Spine core v0.7.6 and CLI v0.4.6. Check /en/community/versions for published tags and compatible platform versions. New projects default to main, rc or preview according to the installed CLI tag. Override with --channel. Updates preserve the project channel in spine.toml. Use Go 1.26 or later for the examples, and honor the selected modules' go directives. Preserve source, go.mod and go.sum.
 
 ## Create and verify
 
@@ -24,21 +24,17 @@ contract check analyzes static contracts. verify adds formatting, vet and Go tes
 
 ## Constructors and routes
 
-Implement Constructor(dependencies...) *Self and register constructor.Repository, Service, Controller, Interceptor, or Custom. Marker fields are not copied. Factories support one return value, not (T, error) or variadic parameters. Ordinary []T parameters are supported. Instances are shared within the app; never overwrite singleton fields with request transactions.
+Implement Constructor(dependencies...) *Self and register constructor.Repository, Service, Controller, Interceptor, or Custom. Marker fields are not copied. Constructors and factories return T or (T, error). Preparation stops on error. Avoid variadic parameters. Register spine.WithShutdownHook(func(ctx context.Context, dep *Service) error { return dep.Stop(ctx) }) to cancel and join workers before publisher shutdown. Ordinary []T parameters are supported. Instances are shared within the app; never overwrite singleton fields with request transactions.
 
 Controllers implement RegisterRoutes(*api.Registry). Pass an inline handler to r.GET(path, func(...) { ... }, options...) and use r.Group(prefix, options...) for related routes. A group "/" route refers to its base. api.Interceptors((*Auth)(nil)) resolves a registered interceptor through DI. Group policies are inherited; route policies append. Registration of an interceptor role does not itself apply a scope.
 
 ## Public context
 
-HTTP handlers can declare github.com/NARUBROWN/spine/pkg/spine.Ctx at any parameter position when they need the request context. All interceptor hooks receive this type, commonly imported as spinectx alongside the root app package. Standard context.Context injection into handlers remains compatible.
+Import github.com/NARUBROWN/spine/pkg/spine as spinectx alongside the root application package. HTTP handlers can declare spinectx.Ctx at any parameter position when needed.
 
-- ctx.ExecutionContext().Set/Get shares values within one execution.
-- ctx.ExecutionContext().Context() supplies standard context to services, repositories and publish.Event.
-- ctx.HTTPRequestContext() and HTTPResponseContext() return a view plus a support boolean.
-- ctx.WebSocket() returns the WebSocket view for handshake and message request information.
-- Check the boolean before using a transport view. Consumer executions do not have HTTP views.
-- Views do not expose internal Bind, SetRoute, writer replacement, EventBus or SenderKey.
-- Do not retain request contexts after completion. Stores are released after completion hooks; later Get returns no value and Set does nothing.
+- HTTP handlers and HTTP interceptors use spinectx.Ctx. Read request and response views using HTTPRequestContext() and HTTPResponseContext() and check the boolean result. Use ctx.ExecutionContext().Set/Get for request values and ctx.ExecutionContext().Context() for services. HTTP handlers can also take context.Context.
+- WebSocket callbacks use spinectx.WebSocketCtx or context.Context per frame. Consumers use spinectx.EventCtx per delivery. Both message contexts support context.Context and direct Get/Set. The runtime clears values and cancels each message context after processing. Use independently owned contexts for background work.
+- In mixed apps scope HTTP hooks with app.InterceptorFor(boot.InterceptorHTTP, ...). Register WebSocket message and upgrade hooks separately.
 
 ## HTTP inputs and DTO validation
 
@@ -64,17 +60,23 @@ Enable boot.HTTPOptions.OpenAPI explicitly, and register Swagger UI or ReDoc if 
 
 New controller routes are collected during Prepare. Use spine.DescribePreparedHTTP on the prepared app and close it when finished. spine.NetHTTPHandler(prepared) returns (http.Handler, error) where supported. OpenAPI JSON/UI/assets bypass business interceptors; protect their publication through HTTP middleware or a proxy. CLI static export does not run the validator; inspect its diagnostics and the runtime schema.
 
-WebSocket message DTOs are plain structs, not HTTP Body wrappers. Send with ws.Send(ctx.ExecutionContext().Context(), ws.TextMessage, payload). This has three arguments and addresses the current connection. Do not obtain senders from internal context keys. Event consumers also use plain message DTOs; publish with publish.Event(ctx.ExecutionContext().Context(), event).
+When the validator describes conditional requirements, inspect if and then in the OpenAPI request schema.
+
+Register r.WS in RegisterRoutes. Accept ws.ConnectionID and input.Message[T], read message.Value and inject ws.Sender into the controller. Send to an authorized process-local ID with sender.Send(ctx, id.Value, ws.TextMessage, payload). Use BeforeUpgrade(ctx context.Context, request ws.Handshake, meta core.HandlerMeta) error with api.WebSocketUpgradeInterceptors(auth). Use api.WebSocketInterceptors(limit) for message hooks.
+
+Inject publish.Publisher. Call publisher.Event(ctx, "order.created", publish.Fields{"order_id": id}) and handle its error immediately. Sending is synchronous. A later HTTP error cannot undo delivery. A disabled publisher returns publish.ErrUnavailable. Do not register custom constructors for publish.Publisher or ws.Sender. Consumers receive a plain message DTO and spinectx.EventCtx. The runtime owns ACK/NACK.
+
+Migration guide: /en/learn/migration/v0.7.6
 
 ## Deprecated compatibility
 
-Keep existing app.Route, route.WithInterceptors, query.Values, header.Values, query.Pagination, legacy path wrappers and multipart.UploadedFiles only for compatibility. New scaffold and example code must use current APIs. Do not mix deprecated HTTP inputs with new Path/Query/Header wrappers in one handler. ctx.Get is deprecated; use ctx.ExecutionContext().Get. Application code must not import spine/internal packages.
+Keep existing app.Route, route.WithInterceptors, query.Values, header.Values, query.Pagination, legacy path wrappers and multipart.UploadedFiles only for compatibility. New scaffold and example code must use current APIs. Do not mix deprecated HTTP inputs with new Path/Query/Header wrappers in one handler. HTTP ctx.Get is deprecated; use ctx.ExecutionContext().Get. Application code must not import spine/internal packages.
 
 If your app uses the retracted Go module version v0.7.1, see /en/learn/migration/v0.7.5#from-v071.
 
 ## Complete DI example
 
-Install the documented 0.7.5-compatible core and Echo versions, save as main.go and request /greeting.
+Install the documented 0.7.6-compatible core and Echo versions, save as main.go and request /greeting.
 
 ```go
 package main

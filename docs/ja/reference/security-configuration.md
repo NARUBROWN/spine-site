@@ -1,6 +1,6 @@
 # セキュリティ設定
 
-Spine `v0.7.5` は HTTP と WebSocket のサイズ、時間、接続数を制限します。ブローカーの転送方針は独立したプラットフォームが管理します。使用するバージョンと設定も確認してください。
+Spine `v0.7.6` は HTTP と WebSocket のサイズ、時間、接続数を制限します。ブローカーの転送方針は独立したプラットフォームが管理します。使用するバージョンと設定も確認してください。
 
 ## 設定の検証
 
@@ -37,8 +37,8 @@ boot設定の失敗は `*boot.ConfigError.Issues` で確認します。外部プ
 | コンシューマーのトランスポート障害 | 指数バックオフとジッターを適用してリーダーを再生成 | `spine.WithEventConsumerRetry` |
 | WebSocketのオリジン | ブラウザーのリクエストは、プロトコルとホストが同じオリジンだけを許可 | `AllowedOrigins` |
 | WebSocketの接続数 | 接続と接続待ちリクエストを合わせて1024件 | 正の`MaxConnections`または`boot.UnlimitedWebSocketConnections` |
-| WebSocketの接続認証 | オプションのインターフェースを実装したインターセプターだけをアップグレード前に実行 | `core.WebSocketHandshakeInterceptor`を実装 |
-| グローバルインターセプター | HTTPとWebSocketの両方に適用 | `InterceptorFor`でスコープを制限 |
+| WebSocket | `core.WebSocketUpgradeInterceptor` | `app.WebSocketUpgradeInterceptor(auth)` |
+| HTTP | `core.Interceptor` | `app.InterceptorFor(boot.InterceptorHTTP, ...)` |
 | 認証情報を許可するCORS | 明示的なオリジンが必要 | `*`と`AllowCredentials: true`は併用不可 |
 | Cookie | レスポンスの書き込み前に無効なフィールドを拒否 | 任意の値を保持する必要がある場合は`httpx.EncodeCookieValue`を使用 |
 
@@ -130,19 +130,14 @@ HTTP: &boot.HTTPOptions{
 
 接続数の上限には、認証待ちの接続リクエストも含めます。上限を超えたリクエストはアップグレードせず、HTTP 503、`Retry-After`ヘッダー、`WEBSOCKET_CAPACITY_EXCEEDED`コードを含むJSONを返します。
 
-接続認証が必要な場合は、インターセプターに`core.WebSocketHandshakeInterceptor`も実装してください。`PreHandshake`は、接続枠を予約した後、HTTPアップグレード前に実行します。メッセージごとの`PreHandle`とは別の処理です。
-
-この断片は四つのフックと verify を実装済みの AuthInterceptor に追加します。spinectx は公開 pkg/spine、core はメタデータ、httperr は公開エラーの import です。
+接続の認証は `BeforeUpgrade` で行います。以下を `AuthInterceptor` に実装し、`app.WebSocketUpgradeInterceptor(auth)` で登録します。メッセージフックは接続後に実行されます。
 
 ```go
-func (i *AuthInterceptor) PreHandshake(
-	ctx spinectx.Ctx,
+func (i *AuthInterceptor) BeforeUpgrade(
+	ctx context.Context,
+	request ws.Handshake,
 	meta core.HandlerMeta,
 ) error {
-	request, ok := ctx.WebSocket()
-	if !ok {
-		return httperr.Unauthorized("HTTP request required")
-	}
 	token := request.Header("Authorization")
 	if token == "" {
 		return httperr.Unauthorized("missing credentials")
@@ -151,7 +146,7 @@ func (i *AuthInterceptor) PreHandshake(
 }
 ```
 
-接続前コンテキストとメッセージコンテキストは、元のリクエストのヘッダー、クエリ、Cookie、リモートアドレス、ホスト、リクエストURIを保持します。公開インターフェースは、[実行コンテキストリファレンス](/ja/reference/api/execution-context#websocket-request-context)を参照してください。
+接続認証は `api.WebSocketUpgradeInterceptors(auth)`、フレームごとの検査は `api.WebSocketInterceptors(limit)` で登録します。
 
 ## CORSとCookie {#cors-cookies}
 
@@ -181,7 +176,7 @@ Cookieの名前、値、パス、ドメイン、`SameSite`、`Priority`が無効
 
 ### CORS プリフライトの確認
 
-次の独立アプリを Spine `v0.7.5` と互換 Echo プラットフォームがある別の Go モジュールの `main.go` に保存して実行します。`Authorization` は許可ヘッダーに明示します。
+次の独立アプリを Spine `v0.7.6` と互換 Echo プラットフォームがある別の Go モジュールの `main.go` に保存して実行します。`Authorization` は許可ヘッダーに明示します。
 
 ```go
 package main

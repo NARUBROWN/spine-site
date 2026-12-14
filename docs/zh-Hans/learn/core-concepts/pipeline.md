@@ -1,7 +1,7 @@
 # 执行管道
 
-::: info 0.7.5
-本文以 0.7.5 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
+::: info 0.7.6
+本文以 0.7.6 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
 :::
 
 ## 执行顺序 {#order}
@@ -75,7 +75,7 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 }
 ```
 
-使用此示例前，将 Auth 和 Audit 拦截器注册到 DI。避免在全局和路由重复应用同一策略。角色注册用于 DI，应用范围另行指定。组与子组继承选项，路由选项追加其后。全局范围为 InterceptorHTTP、InterceptorWebSocket、InterceptorAll；All 和 app.Interceptor 作用于 HTTP 与 WS 消息。
+在 DI 中注册 Auth 和 Audit。路由继承分组策略，先执行 Auth。与 WebSocket 共用时，通过 `app.InterceptorFor(boot.InterceptorHTTP, ...)` 限定全局 HTTP 钩子的范围。
 
 <span id="error-responses"></span>
 
@@ -84,3 +84,11 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 处理器与拦截器同时失败时，HTTP 响应优先使用拦截器错误。最后一个失败的 BeforeResponse 决定响应，先前错误仍保留给完成钩子。HTTPError 仅允许 400～599；普通错误或无效状态返回隐藏内部详情的 500。DB 提交、事件发布与套接字发送不属于同一个原子事务。
 
 [完整示例](/zh-Hans/learn/tutorial/4-interceptor) | [事务](/zh-Hans/learn/tutorial/6-transaction)
+
+## WebSocket
+
+使用 `api.WebSocketUpgradeInterceptors(auth)` 注册连接认证，使用 `api.WebSocketInterceptors(limit)` 逐帧检查。
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/zh-Hans/reference/examples/msa) / [WebSocket](/zh-Hans/reference/examples/websocket) / [BeforeUpgrade](/zh-Hans/reference/security-configuration) / [DI](/zh-Hans/learn/tutorial/5-database)

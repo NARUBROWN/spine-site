@@ -6,10 +6,10 @@
 
 ```sh
 go mod init example.com/spine-websocket
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
 ```
 
-Go 1.26 以降で main.go に保存します。HTTP と Gorilla は別に選びます。WebSocket DTO に HTTP Body ラッパーは使いません。ws.Send は標準コンテキスト、メッセージ種別、[]byte の三引数で、現在の接続に送ります。リクエストコンテキストや内部 sender キーを保持しません。
+Go 1.26 以降で次のコードを `main.go` に保存します。`r.WS` のコールバックはフレームごとに `input.Message[T].Value` を読み、注入された `ws.Sender` で指定した接続に返信します。
 
 ```go
 package main
@@ -23,6 +23,7 @@ import (
 	"github.com/NARUBROWN/spine/pkg/boot"
 	"github.com/NARUBROWN/spine/pkg/constructor"
 	"github.com/NARUBROWN/spine/pkg/httpx"
+	"github.com/NARUBROWN/spine/pkg/input"
 	spinectx "github.com/NARUBROWN/spine/pkg/spine"
 	"github.com/NARUBROWN/spine/pkg/ws"
 	"log"
@@ -48,26 +49,29 @@ func (*HealthController) RegisterRoutes(r *api.Registry) {
 	})
 }
 
-type ChatSocket struct{}
+type ChatSocket struct{ sender ws.Sender }
 
-func (*ChatSocket) Constructor() *ChatSocket { return &ChatSocket{} }
-func (*ChatSocket) Handle(ctx spinectx.Ctx, id ws.ConnectionID, message ChatMessage) error {
-	text := strings.TrimSpace(message.Message)
-	if text == "" {
-		return nil
-	}
-	payload, err := json.Marshal(ChatEvent{Type: "message", From: id.Value, Message: text, At: time.Now().UTC().Format(time.RFC3339)})
-	if err != nil {
-		return err
-	}
-	return ws.Send(ctx.ExecutionContext().Context(), ws.TextMessage, payload)
+func (*ChatSocket) Constructor(sender ws.Sender) *ChatSocket {
+	return &ChatSocket{sender: sender}
 }
+
+func (c *ChatSocket) RegisterRoutes(r *api.Registry) {
+	r.WS("/ws/chat", func(ctx spinectx.WebSocketCtx, id ws.ConnectionID, msg input.Message[ChatMessage]) error {
+		text := strings.TrimSpace(msg.Value.Message)
+		if text == "" {
+			return nil
+		}
+		payload, err := json.Marshal(ChatEvent{Type: "message", From: id.Value, Message: text, At: time.Now().UTC().Format(time.RFC3339)})
+		if err != nil {
+			return err
+		}
+		return c.sender.Send(ctx, id.Value, ws.TextMessage, payload)
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	app := spine.New(echoplatform.Option(), gorillaplatform.Option())
-	app.Constructor(constructor.Controller(&HealthController{}), constructor.Custom(&ChatSocket{}))
-	if err := app.WebSocket().Register("/ws/chat", (*ChatSocket).Handle); err != nil {
-		return nil, boot.Options{}, err
-	}
+	app.Constructor(constructor.Controller(&HealthController{}), constructor.Controller(&ChatSocket{}))
 	return app, boot.Options{Address: ":8080", EnableGracefulShutdown: true, HTTP: &boot.HTTPOptions{
 		WebSocket: boot.WebSocketOptions{MaxConnections: 1024, MaxMessageBytes: 1 << 20,
 			HandshakeTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 10 * time.Second, PingInterval: 30 * time.Second},
@@ -87,6 +91,8 @@ func main() {
 }
 ```
 
+接続がなければ `ws.ErrConnectionNotFound`、終了中は `ws.ErrSenderClosed` を返します。成功はサーバーの書き込み完了を示します。クライアントでの処理確認には応答メッセージを定義します。
+
 ```sh
 go run .
 ```
@@ -103,7 +109,7 @@ socket.onopen = () => socket.send(JSON.stringify({ message: 'hello' }))
 
 ## 認証と制限
 
-ハンドシェイク認証は WebSocketHandshakeInterceptor.PreHandshake で行います。メッセージの PreHandle だけでは upgrade を保護できません。AllowedOrigins がない場合、Origin 付きは同一生成元が必要で、Origin なしは許可します。運用では正確な Origin、信頼プロキシ、接続制限を設定します。
+接続認証は `api.WebSocketUpgradeInterceptors(auth)`、フレームごとの検査は `api.WebSocketInterceptors(limit)` で登録します。
 
 ## 参照
 

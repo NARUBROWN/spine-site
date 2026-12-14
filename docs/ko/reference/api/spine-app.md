@@ -1,7 +1,7 @@
 # spine.App API
 
-::: info 0.7.5
-0.7.5 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
+::: info 0.7.6
+0.7.6 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
 :::
 
 앱 조립, 실행과 준비 결과의 소유권을 설명합니다. 아래 코드는 필요한 타입과 import를 갖춘 앱에 적용하는 구성 조각입니다.
@@ -37,7 +37,15 @@ func BuildApplication() (spine.App, boot.Options, error) {
 
 ## 생성 계약 {#constructors}
 
-객체는 Constructor(의존성...) *자기타입을 구현하고 역할별 표식으로 등록합니다. 표식 객체의 필드는 복사하지 않습니다. Custom은 외부 단일 반환 생성 함수도 받습니다. (T, error)와 가변 인자는 거부하고 일반 슬라이스 인자는 허용합니다. 중복, 누락, 순환과 모호한 인터페이스 제공자를 검사합니다. 생성 결과는 앱에서 공유합니다. 임의 DI 객체의 Close를 자동 호출하지 않습니다.
+생성자 메서드와 `constructor.Custom`에 넘기는 함수는 `T` 또는 `(T, error)`를 반환할 수 있습니다. 오류가 발생하면 준비가 중단됩니다. 가변 인자는 지원하지 않습니다. 인터페이스는 반환 타입이 일치하는 제공자를 우선하고, 없으면 할당 가능한 제공자가 하나여야 합니다.
+
+앱이 임의의 `Close` 메서드를 자동 호출하지 않으므로 `spine.WithShutdownHook`으로 정리 함수를 등록합니다. 종료 훅은 등록 순서대로 Publisher가 닫히기 전에 실행됩니다.
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## 컨트롤러와 경로 {#routes}
 
@@ -74,6 +82,8 @@ type App interface {
 	Route(string, string, any, ...api.Option)
 	Interceptor(...core.Interceptor)
 	InterceptorFor(boot.InterceptorScope, ...core.Interceptor)
+	WebSocketInterceptor(...core.WebSocketInterceptor)
+	WebSocketUpgradeInterceptor(...core.WebSocketUpgradeInterceptor)
 	RegisterTransport(core.CustomTransport)
 	Validate(boot.Options) error
 	Prepare(context.Context, boot.Options) (PreparedApplication, error)
@@ -127,3 +137,11 @@ options := boot.Options{
 | WebSocket | boot.WebSocketOptions |
 
 TLS는 인증서를 로드한 tls.Config를 전달하며 nil이면 평문 HTTP입니다. DisableRecover 지원 여부는 플랫폼 capability에 따릅니다. multipart 메모리 예산은 요청 전체 메모리 상한이 아닙니다. 자세한 제한, WebSocket과 전송 보안은 [보안 설정](/ko/reference/security-configuration), 명세 옵션은 [OpenAPI](/ko/reference/api/openapi)를 참고하세요.
+
+## WebSocket
+
+연결 인증은 `api.WebSocketUpgradeInterceptors(auth)`로 등록합니다. `api.WebSocketInterceptors(limit)`는 프레임별로 실행됩니다.
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/ko/reference/examples/msa) / [WebSocket](/ko/reference/examples/websocket) / [BeforeUpgrade](/ko/reference/security-configuration) / [DI](/ko/learn/tutorial/5-database)

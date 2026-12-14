@@ -4,7 +4,7 @@
 
 ## プロジェクト作成
 
-Spine CLI `v0.4.4` でアプリを作ります。生成された `go.mod` でコアとプラットフォームのバージョンを確認してください。
+Spine CLI `v0.4.6` でアプリを作ります。生成された `go.mod` でコアとプラットフォームのバージョンを確認してください。
 
 ```sh
 spine new my-app --module example.com/my-app --channel main --validator playground --no-interactive

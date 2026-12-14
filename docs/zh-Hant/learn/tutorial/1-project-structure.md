@@ -4,7 +4,7 @@
 
 ## 建立專案
 
-使用 Spine CLI `v0.4.4` 建立應用程式。請在產生的 `go.mod` 中確認核心與平台版本。
+使用 Spine CLI `v0.4.6` 建立應用程式。請在產生的 `go.mod` 中確認核心與平台版本。
 
 ```sh
 spine new my-app --module example.com/my-app --channel main --validator playground --no-interactive

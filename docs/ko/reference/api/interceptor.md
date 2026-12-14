@@ -1,7 +1,7 @@
 # Interceptor API
 
-::: info 0.7.5
-0.7.5 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
+::: info 0.7.6
+0.7.6 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
 :::
 
 ## 실행 순서 {#order}
@@ -71,10 +71,18 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 }
 ```
 
-이 예제를 적용하려면 Auth와 Audit 인터셉터를 DI에 등록합니다. 같은 정책을 전역과 라우트에 중복 적용하지 마세요. 역할 등록은 DI 제공이며 적용 범위는 별도입니다. 그룹과 하위 그룹은 설정을 상속하고 라우트 옵션은 추가됩니다. 전역은 InterceptorHTTP, InterceptorWebSocket 또는 InterceptorAll로 지정하며 All과 app.Interceptor는 HTTP와 WS 메시지에 적용합니다.
+Auth와 Audit을 DI에 등록하면 그룹 정책을 상속한 라우트에서 Auth가 먼저 실행됩니다. HTTP와 WebSocket을 함께 사용하면 HTTP 전역 훅의 범위를 `app.InterceptorFor(boot.InterceptorHTTP, ...)`로 명시하세요.
 
 ## 오류와 트랜잭션 {#errors}
 
 핸들러와 인터셉터가 함께 실패하면 HTTP 응답은 인터셉터 오류를 우선합니다. 여러 BeforeResponse가 실패하면 실행 순서상 마지막 오류가 응답을 결정하고 이전 오류도 완료 훅에 보존합니다. HTTPError는 400~599만 허용하며 일반 오류와 잘못된 상태는 내부 원문을 숨긴 500입니다. DB 커밋과 이벤트 발행 및 소켓 전송은 하나의 원자적 트랜잭션이 아닙니다.
 
 [전체 예제](/ko/learn/tutorial/4-interceptor) | [트랜잭션](/ko/learn/tutorial/6-transaction)
+
+## WebSocket
+
+연결 인증은 `api.WebSocketUpgradeInterceptors(auth)`로 등록합니다. `api.WebSocketInterceptors(limit)`는 프레임별로 실행됩니다.
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/ko/reference/examples/msa) / [WebSocket](/ko/reference/examples/websocket) / [BeforeUpgrade](/ko/reference/security-configuration) / [DI](/ko/learn/tutorial/5-database)

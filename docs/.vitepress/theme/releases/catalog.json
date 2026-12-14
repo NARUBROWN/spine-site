@@ -1,6 +1,6 @@
 {
   "schema_version": "spine.site-releases/v1",
-  "checked_at": "2026-12-13T17:50:11Z",
+  "checked_at": "2026-12-14T05:31:03Z",
   "repositories": [
     {
       "name": "spine",
@@ -10,6 +10,14 @@
       "milestones_url": "https://github.com/NARUBROWN/spine/milestones",
       "actions_url": "https://github.com/NARUBROWN/spine/actions",
       "tags": [
+        {
+          "version": "v0.7.6",
+          "channel": "stable",
+          "tag_url": "https://github.com/NARUBROWN/spine/tree/v0.7.6",
+          "published_at": "2026-12-14T02:40:44Z",
+          "notes_url": "https://github.com/NARUBROWN/spine/releases/tag/v0.7.6",
+          "manifest_url": "https://github.com/NARUBROWN/spine/releases/download/v0.7.6/release-manifest.json"
+        },
         {
           "version": "v0.7.6-rc.1",
           "channel": "rc",
@@ -493,9 +501,33 @@
       "actions_url": "https://github.com/NARUBROWN/spine-cli/actions",
       "tags": [
         {
+          "version": "v0.4.6",
+          "channel": "stable",
+          "tag_url": "https://github.com/NARUBROWN/spine-cli/tree/v0.4.6",
+          "published_at": "2026-12-14T04:39:24Z",
+          "notes_url": "https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.6",
+          "manifest_url": "https://github.com/NARUBROWN/spine-cli/releases/download/v0.4.6/release-manifest.json"
+        },
+        {
+          "version": "v0.4.6-rc.2",
+          "channel": "rc",
+          "tag_url": "https://github.com/NARUBROWN/spine-cli/tree/v0.4.6-rc.2",
+          "published_at": null,
+          "notes_url": null,
+          "manifest_url": null
+        },
+        {
           "version": "v0.4.6-rc.1",
           "channel": "rc",
           "tag_url": "https://github.com/NARUBROWN/spine-cli/tree/v0.4.6-rc.1",
+          "published_at": null,
+          "notes_url": null,
+          "manifest_url": null
+        },
+        {
+          "version": "v0.4.6-preview.5",
+          "channel": "preview",
+          "tag_url": "https://github.com/NARUBROWN/spine-cli/tree/v0.4.6-preview.5",
           "published_at": null,
           "notes_url": null,
           "manifest_url": null

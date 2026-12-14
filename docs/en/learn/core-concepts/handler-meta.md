@@ -1,7 +1,7 @@
 # Handler metadata
 
-::: info 0.7.5
-This documentation targets the 0.7.5 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
+::: info 0.7.6
+This documentation targets the 0.7.6 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
 :::
 
 `core.HandlerMeta` is a copy of handler information. It cannot change execution registration or the writer.

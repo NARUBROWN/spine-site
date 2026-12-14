@@ -1,10 +1,20 @@
 # 릴리스 노트
 
-현재 API 사용법은 [0.7.5 전환 안내](/ko/learn/migration/v0.7.5)에서 확인하세요. 아래 발행 정보와 과거 릴리스 기록은 각 태그 기준입니다.
+현재 API 사용법은 [0.7.6 전환 안내](/ko/learn/migration/v0.7.6)에서 확인하세요. 아래 발행 정보와 과거 릴리스 기록은 각 태그 기준입니다.
 
 [저장소별 버전 현황](/ko/community/versions)에서 최신 태그와 다음 목표 버전을 확인하세요.
 
 Preview, RC, 정식 채널의 선택과 발행 절차는 [릴리스 채널과 설치](/ko/community/release-channels)에서 확인하세요.
+
+## Spine v0.7.6 / CLI v0.4.6
+
+HTTP는 요청마다 `spinectx.Ctx`를 제공합니다. WebSocket은 프레임마다 `spinectx.WebSocketCtx`, 이벤트 소비자는 메시지마다 `spinectx.EventCtx`를 받습니다. 두 메시지 컨텍스트는 `context.Context`를 구현하므로 서비스에 그대로 전달할 수 있습니다.
+
+앱이 주입한 `publish.Publisher`의 `Event`는 즉시 전송하고 모든 발행 결과를 기다립니다. 반환 오류를 처리하세요. 이후 응답이 실패해도 이미 전송한 이벤트는 취소되지 않습니다.
+
+CLI v0.4.6에서 새 앱의 기본 의존성 채널은 설치한 CLI 태그를 따릅니다. 정식은 `main`, RC는 `rc`, Preview는 `preview`입니다. `--channel`로 직접 선택할 수 있습니다.
+
+[0.7.6으로 전환하기](/ko/learn/migration/v0.7.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

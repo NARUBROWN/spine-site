@@ -1,7 +1,7 @@
 # query.Values 相容 API
 
-::: info 0.7.5
-本文以 0.7.5 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
+::: info 0.7.6
+本文以 0.7.6 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
 :::
 
 用於維護舊應用的棄用 API 參考。新程式碼使用 input.Query[T]。

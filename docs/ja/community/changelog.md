@@ -1,10 +1,20 @@
 # リリースノート
 
-現在の API は [0.7.5 移行案内](/ja/learn/migration/v0.7.5)を参照してください。以下の公開情報と過去の記録は各タグの内容です。
+現在の API は [0.7.6 移行案内](/ja/learn/migration/v0.7.6)を参照してください。以下の公開情報と過去の記録は各タグの内容です。
 
 最新タグと次の目標バージョンは[バージョン一覧](/ja/community/versions)で確認してください。
 
 Preview、RC、安定版の選択と公開手順は[リリースチャンネルとインストール](/ja/community/release-channels)を参照してください。
+
+## Spine v0.7.6 / CLI v0.4.6
+
+HTTP はリクエストごとに `spinectx.Ctx`、WebSocket はフレームごとに `spinectx.WebSocketCtx`、コンシューマーは配信ごとに `spinectx.EventCtx` を受け取ります。後者の二つは `context.Context` を実装し、そのままサービスに渡せます。
+
+アプリが注入する `publish.Publisher` の `Event` はすぐに送信し、全発行先の結果を待ちます。戻り値のエラーを処理してください。後で応答に失敗しても送信済みのイベントは取り消せません。
+
+CLI v0.4.6 では新規アプリの依存先は CLI のタグで決まります。安定版は `main`、RC は `rc`、Preview は `preview` です。`--channel` で変更できます。
+
+[0.7.6 への移行](/ja/learn/migration/v0.7.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

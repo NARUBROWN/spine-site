@@ -6,7 +6,7 @@
 
 ```sh
 go mod init example.com/spine-openapi
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 ```
 
 BuildApplication で playground.New() を WithValidator に登録します。必須タグはリクエストで自動検証され、仕様でも required と説明されます。OpenAPI 自体はリクエストを検証せず、任意の DTO Validate メソッドは自動実行も文書化もされません。
@@ -98,3 +98,7 @@ spine contract export --format openapi --output openapi.json
 ## 次のステップ
 
 [OpenAPI 参照](/ja/reference/api/openapi) / [入力検証](/ja/learn/tutorial/7-error-handling#validation-modes)
+
+## JSON Schema `if` / `then`
+
+検証器が条件付き必須ルールを提供すると、リクエストスキーマに `if` と `then` が出力されます。たとえばカード決済の場合だけカード番号を必須にできます。実行時の判定は検証器が行います。

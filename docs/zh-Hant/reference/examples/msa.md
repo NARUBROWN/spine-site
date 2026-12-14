@@ -4,7 +4,7 @@
 
 ## 開始前的準備
 
-依照[安裝指南](/zh-Hant/learn/getting-started/installation)安裝正式版 Spine CLI。本範例使用 CLI `v0.4.4` 和核心 `v0.7.5`。
+依照[安裝指南](/zh-Hant/learn/getting-started/installation)安裝正式版 Spine CLI。本範例使用 CLI `v0.4.6` 和核心 `v0.7.6`。
 
 若要確認訊息傳遞，需要在 `localhost:9092` 執行的 Kafka broker，以及 `order.created` 主題。此範例使用隔離本機環境中的明文連線。庫存消費者會將事件寫入日誌，不會實際變更庫存數量。
 
@@ -94,16 +94,13 @@ type OrderCreated struct {
 	OrderID int64     `json:"order_id"`
 	At      time.Time `json:"at"`
 }
-
-func (e OrderCreated) Name() string          { return "order.created" }
-func (e OrderCreated) OccurredAt() time.Time { return e.At }
 ```
 
 ## 4. 在訂單服務發布事件
 
 建立 `order-app/src/controller/order_controller.go`，並以下列程式碼取代 `order-app/internal/application/application.go`。根目錄的 `main.go` 和 `spine.toml` 繼續沿用。
 
-`publish.Event` 會將事件加入目前的請求，沒有回傳值。處理器成功執行且回應準備完成後，設定的 Kafka 發布器便會傳送事件。
+應用程式注入的 `publish.Publisher` 的 `Event` 會立即傳送並等待所有發布端回報結果。請處理回傳的錯誤。後續回應失敗也無法撤銷已傳送的事件。
 
 ```go
 // order-app/src/controller/order_controller.go
@@ -122,20 +119,28 @@ import (
 	"github.com/NARUBROWN/spine/pkg/input"
 )
 
-type OrderController struct{}
+type OrderController struct{ publisher publish.Publisher }
 
-func (*OrderController) Constructor() *OrderController { return &OrderController{} }
+func (*OrderController) Constructor(p publish.Publisher) *OrderController {
+	return &OrderController{publisher: p}
+}
 
-func (*OrderController) RegisterRoutes(r *api.Registry) {
+func (c *OrderController) RegisterRoutes(r *api.Registry) {
 	r.POST("/orders/:order_id", func(ctx spinectx.Ctx, id input.Path[int64]) (httpx.Response[string], error) {
 		if *id <= 0 {
 			return httpx.Response[string]{}, httperr.BadRequest("order ID must be positive")
 		}
-		publish.Event(ctx.ExecutionContext().Context(), events.OrderCreated{
+		event := events.OrderCreated{
 			EventID: fmt.Sprintf("order.created:%d", *id),
 			OrderID: *id,
 			At:      time.Now().UTC(),
-		})
+		}
+		err := c.publisher.Event(ctx.ExecutionContext().Context(), "order.created", publish.Fields{
+			"event_id": event.EventID, "order_id": event.OrderID, "at": event.At,
+		}, publish.WithMessageID(event.EventID), publish.WithOccurredAt(event.At))
+		if err != nil {
+			return httpx.Response[string]{}, err
+		}
 		return httpx.Response[string]{
 			Body:    "accepted",
 			Options: httpx.ResponseOptions{Status: 202},
@@ -217,7 +222,7 @@ func NewOrderConsumer() *OrderConsumer {
 	return &OrderConsumer{processed: make(map[string]struct{})}
 }
 
-func (c *OrderConsumer) Handle(ctx spinectx.Ctx, eventName string, event OrderEvent) error {
+func (c *OrderConsumer) Handle(ctx spinectx.EventCtx, eventName string, event OrderEvent) error {
 	if event.EventID == "" || event.OrderID <= 0 {
 		return fmt.Errorf("invalid order event")
 	}

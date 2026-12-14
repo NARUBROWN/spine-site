@@ -1,6 +1,6 @@
 # 執行階段 OpenAPI
 
-Spine `v0.7.5` 根據已註冊的 HTTP 路由、處理器型別與 validator 描述契約產生 OpenAPI 3.1.2 JSON，也可選擇提供內建 Swagger UI 和 ReDoc。
+Spine `v0.7.6` 根據已註冊的 HTTP 路由、處理器型別與 validator 描述契約產生 OpenAPI 3.1.2 JSON，也可選擇提供內建 Swagger UI 和 ReDoc。
 
 ## 啟用與啟動選項 {#options}
 
@@ -112,7 +112,7 @@ func ExportPreparedOpenAPI(prepared spine.PreparedApplication, options boot.Open
 透過 `boot.Options.HTTP.OpenAPI.UI` 選擇畫面。設定 `Enabled: true` 並註冊 UI，僅提供 JSON 時省略 `UI`。以下範例固定正式版 Echo，請保存 `go.mod` 和 `go.sum` 以便重現。
 
 ```bash
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 ```
 
 以下是註冊所選 UI 的獨立應用程式 `main.go`。在既有應用程式中，將 import 與 `OpenAPI.UI` 設定新增至目前的 composition。
@@ -210,3 +210,7 @@ type OpenAPIUI func(documentPath string) ([]OpenAPIResource, error)
 文件或資源路徑與既有 GET、HEAD、WebSocket 路由重疊時，準備程序以 `OPENAPI_PATH_CONFLICT` 失敗。nil 提供者或無效 UI 選項產生 `OPENAPI_UI_INVALID`；無效資源路徑或 Content-Type 產生 `OPENAPI_UI_RESOURCE_INVALID`。
 
 完整執行範例請參閱 [Swagger 與 OpenAPI 教學](/zh-Hant/learn/tutorial/8-swagger)，輸入模型請參閱[輸入移轉](/zh-Hant/learn/migration/v0.7.5)，應用程式 API 請參閱 [spine.App](/zh-Hant/reference/api/spine-app)。
+
+## JSON Schema `if` / `then`
+
+驗證器提供條件必填規則時，請求結構會包含 `if` 和 `then`。例如，僅在刷卡付款時要求卡號。執行時由驗證器套用規則。

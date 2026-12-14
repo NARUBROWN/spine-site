@@ -1,7 +1,7 @@
 # query.Values compatibility API
 
-::: info 0.7.5
-This documentation targets the 0.7.5 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
+::: info 0.7.6
+This documentation targets the 0.7.6 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
 :::
 
 Deprecated reference for maintaining existing apps. New code uses input.Query[T].

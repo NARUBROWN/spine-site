@@ -1,7 +1,7 @@
 # query.Values 호환 API
 
-::: info 0.7.5
-0.7.5 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
+::: info 0.7.6
+0.7.6 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
 :::
 
 기존 앱 유지용 Deprecated 참조입니다. 새 코드는 input.Query[T]를 사용합니다.

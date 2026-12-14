@@ -1,6 +1,8 @@
 # 安裝與第一個應用
 
-使用 Spine CLI `v0.4.4` 建立以核心 `v0.7.5` 執行的 HTTP 應用程式。CLI 安裝通道與應用程式相依套件通道請見[發布通道](/zh-Hant/community/release-channels)。
+使用 Spine CLI `v0.4.6` 建立以核心 `v0.7.6` 執行的 HTTP 應用程式。CLI 安裝通道與應用程式相依套件通道請見[發布通道](/zh-Hant/community/release-channels)。
+
+CLI v0.4.6 依已安裝的 CLI 標籤選擇新專案的相依套件來源。正式版使用 `main`，RC 使用 `rc`，Preview 使用 `preview`。可用 `--channel` 覆寫預設值。
 
 ## 需求
 
@@ -19,7 +21,7 @@ go install github.com/NARUBROWN/spine-cli/cmd/spine@latest
 spine version
 ```
 
-用 `spine version` 確認已安裝的版本。如需重現此 CLI 版本，請在安裝指令中指定 `@v0.4.4`。`spine update` 用於更新應用程式的相依套件。
+用 `spine version` 確認已安裝的版本。如需重現此 CLI 版本，請在安裝指令中指定 `@v0.4.6`。`spine update` 用於更新應用程式的相依套件。
 
 ## 建立專案
 
@@ -31,7 +33,7 @@ spine doctor
 spine inspect
 ```
 
-CLI 配方選擇相容版本，請在 go.mod 確認核心 0.7.5 API 與平台組合。預設配置為 layered-v1。--validator playground 在 BuildApplication 組裝驗證器，預設 validator none 不啟用標籤驗證。產生過程不啟動應用資源或監聽器。
+CLI 配方選擇相容版本，請在 go.mod 確認核心 0.7.6 API 與平台組合。預設配置為 layered-v1。--validator playground 在 BuildApplication 組裝驗證器，預設 validator none 不啟用標籤驗證。產生過程不啟動應用資源或監聽器。
 
 ```text
 my-app/

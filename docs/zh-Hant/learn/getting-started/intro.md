@@ -6,7 +6,7 @@ Spine 是透過 Go 程式碼組裝角色建構器、控制器路由與攔截器�
 
 ```sh
 go mod init example.com/spine-intro
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1
 ```
 
 使用 Go 1.26 以上版本儲存為 main.go 並執行 go run .，另一個終端執行 curl `http://localhost:8080/greeting` 回傳 hello。

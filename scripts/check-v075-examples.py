@@ -164,7 +164,6 @@ type Registrar = spine.Registrar
 type PreparedApplication = spine.PreparedApplication
 type HTTPRequestView = spinectx.HTTPRequestView
 type HTTPResponseView = spinectx.HTTPResponseView
-type WebSocketView = spinectx.WebSocketView
 '''
 CONTRACT_TEST = '''
 func same(t *testing.T,a,b reflect.Type) {

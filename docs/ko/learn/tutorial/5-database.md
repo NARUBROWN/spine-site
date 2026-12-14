@@ -8,7 +8,7 @@ Go 1.26 이상과 MySQL이 필요합니다. example.com/my-app 아래 표시된 
 
 ```sh
 go mod init example.com/my-app
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 go get github.com/uptrace/bun@v1.2.16 github.com/uptrace/bun/dialect/mysqldialect@v1.2.16 github.com/go-sql-driver/mysql@v1.9.3
 ```
 
@@ -21,6 +21,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"errors"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect/mysqldialect"
@@ -28,26 +29,30 @@ import (
 	"time"
 )
 
-func NewDB() *bun.DB {
+func NewDB() (*bun.DB, error) {
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
-		panic("DATABASE_URL is required")
+		return nil, errors.New("DATABASE_URL is required")
 	}
 	sqlDB, err := sql.Open("mysql", dsn)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := sqlDB.PingContext(ctx); err != nil {
 		_ = sqlDB.Close()
-		panic(err)
+		return nil, err
 	}
-	return bun.NewDB(sqlDB, mysqldialect.New())
+	return bun.NewDB(sqlDB, mysqldialect.New()), nil
+}
+
+func CloseDB(ctx context.Context, db *bun.DB) error {
+	return db.Close()
 }
 ```
 
-NewDB는 DI 준비 때 연결을 확인합니다. 반환값은 *bun.DB 하나이며 초기화 패닉은 준비 실패로 처리됩니다. 임의 DI Close는 자동 호출하지 않습니다. 연결 종료는 앱 소유자 책임이며 운영용 자원 관리자는 이 예제 범위 밖입니다.
+앱이 임의의 `Close` 메서드를 자동 호출하지 않으므로 `spine.WithShutdownHook`으로 정리 함수를 등록합니다. 종료 훅은 등록 순서대로 Publisher가 닫히기 전에 실행됩니다.
 
 ## 사용자 모델
 
@@ -186,7 +191,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 	if err != nil {
 		return nil, boot.Options{}, err
 	}
-	app := spine.New(echoplatform.Option(), spine.WithValidator(engine))
+	app := spine.New(echoplatform.Option(), spine.WithValidator(engine), spine.WithShutdownHook(database.CloseDB))
 	app.Constructor(
 		constructor.Custom(database.NewDB),
 		constructor.Repository(&repository.UserRepository{}),

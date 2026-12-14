@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile the six Korean 0.7.5 chapters and exercise the DB-free examples.
+"""Compile the six Korean 0.7.6 chapters and exercise the DB-free examples.
 
 Source replacements explicitly identify a candidate checkout. Use
 check-v075-examples.py without replacements to verify published modules.
@@ -23,7 +23,7 @@ MOD = """module example.com/my-app
 go 1.26.0
 
 require (
- github.com/NARUBROWN/spine v0.7.5
+ github.com/NARUBROWN/spine v0.7.6
  github.com/NARUBROWN/spine-echo-platform v0.2.1
  github.com/NARUBROWN/spine-validator-playground v0.2.0
  github.com/uptrace/bun v1.2.16

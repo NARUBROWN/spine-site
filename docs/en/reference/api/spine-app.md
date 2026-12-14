@@ -1,7 +1,7 @@
 # spine.App API
 
-::: info 0.7.5
-This documentation targets the 0.7.5 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
+::: info 0.7.6
+This documentation targets the 0.7.6 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
 :::
 
 Application composition, execution, and ownership of prepared resources. The fragments below assume the required application types and imports.
@@ -37,7 +37,15 @@ func BuildApplication() (spine.App, boot.Options, error) {
 
 ## Constructor contract {#constructors}
 
-Objects implement Constructor(dependencies...) *Self and use role markers. Marker fields are not copied. Custom also accepts external single-result factory functions. (T, error) and variadic arguments are rejected; ordinary slice arguments are allowed. Duplicate, missing, cyclic, and ambiguous interface providers are checked. Instances are shared within the app. Arbitrary DI objects’ Close methods are not called automatically.
+Constructor methods and factories passed to `constructor.Custom` can return `T` or `(T, error)`. An error stops preparation. Variadic parameters are unsupported. Interface resolution prefers an exact match, then a single assignable provider.
+
+Register cleanup through `spine.WithShutdownHook`. The app runs hooks in registration order before closing the publisher. It does not call arbitrary `Close` methods automatically.
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## Controllers and routes {#routes}
 
@@ -74,6 +82,8 @@ type App interface {
 	Route(string, string, any, ...api.Option)
 	Interceptor(...core.Interceptor)
 	InterceptorFor(boot.InterceptorScope, ...core.Interceptor)
+	WebSocketInterceptor(...core.WebSocketInterceptor)
+	WebSocketUpgradeInterceptor(...core.WebSocketUpgradeInterceptor)
 	RegisterTransport(core.CustomTransport)
 	Validate(boot.Options) error
 	Prepare(context.Context, boot.Options) (PreparedApplication, error)
@@ -127,3 +137,11 @@ options := boot.Options{
 | WebSocket | boot.WebSocketOptions |
 
 Pass a tls.Config with certificates for TLS; nil uses plaintext HTTP. DisableRecover support depends on platform capabilities. The multipart memory budget is not a total request-memory cap. See [security settings](/en/reference/security-configuration) for limits, WebSocket and transport security, and [OpenAPI](/en/reference/api/openapi) for schema options.
+
+## WebSocket
+
+Register connection checks with `api.WebSocketUpgradeInterceptors(auth)`. Use `api.WebSocketInterceptors(limit)` for per-frame checks.
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/en/reference/examples/msa) / [WebSocket](/en/reference/examples/websocket) / [BeforeUpgrade](/en/reference/security-configuration) / [DI](/en/learn/tutorial/5-database)

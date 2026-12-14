@@ -1,10 +1,8 @@
-# spine.Ctx API
+# 実行コンテキスト
 
-::: info 0.7.5
-0.7.5 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
-:::
+HTTP はリクエストごとに `spinectx.Ctx`、WebSocket はフレームごとに `spinectx.WebSocketCtx`、コンシューマーは配信ごとに `spinectx.EventCtx` を受け取ります。後者の二つは `context.Context` を実装し、そのままサービスに渡せます。
 
-## 共通の入り口 {#public-context}
+## HTTP {#public-context}
 
 HTTP ハンドラーでリクエストコンテキストが必要な場合は、任意の位置に `spine.Ctx` パラメーターを宣言します。 インターセプターは `github.com/NARUBROWN/spine/pkg/spine.Ctx` を受け取ります。ルートパッケージと併用するときは `spinectx` という別名を使います。サービスやリポジトリには `ctx.ExecutionContext().Context()` で得た標準 Go context を渡します。従来の context.Context 注入も互換対応しています。
 
@@ -24,14 +22,13 @@ func readRequest(ctx spinectx.Ctx) {
 }
 ```
 
-## 公開契約 {#contract}
+## spinectx.Ctx {#contract}
 
 ```go
 type Ctx interface {
 	ExecutionContext() ExecutionContextView
 	HTTPRequestContext() (HTTPRequestView, bool)
 	HTTPResponseContext() (HTTPResponseView, bool)
-	WebSocket() (WebSocketView, bool)
 	Get(key string) (any, bool) // Deprecated
 }
 type ExecutionContextView interface {
@@ -41,45 +38,30 @@ type ExecutionContextView interface {
 }
 ```
 
-## トランスポート別の参照 {#views}
+## HTTP API {#views}
 
 | getter | 利用できる操作 |
 | --- | --- |
 | `ExecutionContext()` | Go context と実行単位の Get/Set |
 | `HTTPRequestContext()` | Method, Path, Param, Query, Header, MultipartForm |
 | `HTTPResponseContext()` | SetHeader, AddHeader, IsCommitted, WriteStatus/JSON/String/Bytes |
-| `WebSocket()` | handshake リクエスト、ConnID、MessageType、Payload |
 
-未対応の getter は nil, false を返します。HTTP 実行ではリクエストとレスポンスのビューを、WS handshake とメッセージでは WS ビューを提供します。イベント実行で HTTP/WS ビューを前提にしないでください。Payload と multipart ヘッダーはコピーです。
+## 実行コンテキスト {#lifetime}
 
-## 有効期間と移行 {#lifetime}
+HTTP では `ExecutionContext()`、メッセージでは直接 `Get` と `Set` を呼びます。値は一回の実行だけで共有します。フレーム終了時は接続を維持し、コンテキストを取り消します。配信の後処理後にランタイムが成功時は ACK、エラーやパニック時は NACK を返します。バックグラウンド処理には専用のコンテキストを使います。
 
-ストアはリクエストまたはメッセージごとに独立し、その実行のフックとハンドラーで共有します。すべての AfterCompletion 後に参照を解放し、以後の Get は nil, false、Set は何もしません。実行終了自体は Go context をキャンセルしません。WS handshake と後続メッセージはストアを共有しません。内部 writer の交換、Bind、SetRoute、EventBus、SenderKey は公開契約ではありません。発行には `publish.Event(ctx.ExecutionContext().Context(), event)`、送信には `ws.Send(ctx.ExecutionContext().Context(), ws.TextMessage, data)` を使います。通常の HTTP DTO 入力には入力ラッパーを使います。
+## WebSocket {#websocket-request-context}
 
-[入力と DTO](/ja/learn/tutorial/2-controller) | [インターセプター](/ja/learn/tutorial/4-interceptor)
-
-## WebSocket リクエストビュー {#websocket-request-context}
-
-handshake の PreHandshake とメッセージのフックは spine.Ctx を受け取ります。request, ok := ctx.WebSocket() を確認し Header や Cookie を読みます。handshake の ConnID は空で、メッセージ種別と payload はまだありません。HTTPRequestContext() があるとは仮定しません。handshake と各メッセージの Set/Get は別々です。
+接続認証は `api.WebSocketUpgradeInterceptors(auth)`、フレームごとの検査は `api.WebSocketInterceptors(limit)` で登録します。
 
 ```go
-type WebSocketRequestView interface {
-	Context() context.Context
-	Path() string
-	Header(string) string
-	Headers() map[string][]string
-	Query(string) string
-	Queries() map[string][]string
-	Cookie(string) (string, bool)
-	Cookies() map[string]string
-	RemoteAddr() string
-	Host() string
-	RequestURI() string
-}
-type WebSocketView interface {
-	WebSocketRequestView
-	ConnID() string
-	MessageType() int
-	Payload() []byte
-}
+r.WS("/chat", func(ctx spinectx.WebSocketCtx, msg input.Message[ChatMessage]) error {
+	return c.service.Handle(ctx, msg.Value)
+}, api.WebSocketUpgradeInterceptors(auth), api.WebSocketInterceptors(limit))
 ```
+
+## publish.Publisher {#event-publishing}
+
+アプリが注入する `publish.Publisher` の `Event` はすぐに送信し、全発行先の結果を待ちます。戻り値のエラーを処理してください。後で応答に失敗しても送信済みのイベントは取り消せません。
+
+[Kafka](/ja/reference/examples/msa) / [WebSocket](/ja/reference/examples/websocket) / [BeforeUpgrade](/ja/reference/security-configuration) / [DI](/ja/learn/tutorial/5-database) / [0.7.6 への移行](/ja/learn/migration/v0.7.6)

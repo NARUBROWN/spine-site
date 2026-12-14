@@ -1,6 +1,6 @@
 # 보안 설정
 
-Spine `v0.7.5`는 HTTP와 WebSocket의 크기, 시간과 연결 수를 제한합니다. 브로커 전송 정책은 독립 플랫폼이 관리합니다. 사용하는 플랫폼 버전과 설정을 함께 확인하세요.
+Spine `v0.7.6`은 HTTP와 WebSocket의 크기, 시간과 연결 수를 제한합니다. 브로커 전송 정책은 독립 플랫폼이 관리합니다. 사용하는 플랫폼 버전과 설정을 함께 확인하세요.
 
 ## 설정 검증
 
@@ -37,8 +37,8 @@ if err := app.Run(options); err != nil {
 | 소비자 전송 실패 | 지수 백오프와 지터를 적용해 리더 재생성 | `spine.WithEventConsumerRetry` |
 | WebSocket 출처 | 브라우저 요청은 프로토콜과 호스트가 같은 출처만 허용 | `AllowedOrigins` |
 | WebSocket 연결 수 | 연결과 연결 대기 요청을 합쳐 1024개 | 양의 `MaxConnections` 또는 `boot.UnlimitedWebSocketConnections` |
-| WebSocket 연결 인증 | 선택적 인터페이스를 구현한 인터셉터만 업그레이드 전에 실행 | `core.WebSocketHandshakeInterceptor` 구현 |
-| 전역 인터셉터 | HTTP와 WebSocket 모두에 적용 | `InterceptorFor`로 범위 제한 |
+| WebSocket | `core.WebSocketUpgradeInterceptor` | `app.WebSocketUpgradeInterceptor(auth)` |
+| HTTP | `core.Interceptor` | `app.InterceptorFor(boot.InterceptorHTTP, ...)` |
 | 자격 증명을 허용하는 CORS | 명시적 출처 필요 | `*`와 `AllowCredentials: true`를 함께 사용할 수 없음 |
 | 쿠키 | 응답 기록 전에 유효하지 않은 필드 거부 | 임의 값을 보존해야 할 때 `httpx.EncodeCookieValue` 사용 |
 
@@ -130,19 +130,14 @@ HTTP: &boot.HTTPOptions{
 
 연결 상한에는 인증을 기다리는 연결 요청도 포함합니다. 초과 요청은 업그레이드하지 않고 HTTP 503과 `Retry-After` 헤더, `WEBSOCKET_CAPACITY_EXCEEDED` 코드가 있는 JSON을 반환합니다.
 
-연결 인증이 필요하면 인터셉터에 `core.WebSocketHandshakeInterceptor`도 구현하십시오. `PreHandshake`는 연결 자리를 예약한 뒤 HTTP 업그레이드 전에 실행합니다. 메시지별 `PreHandle`과는 별도입니다.
-
-다음은 이미 네 훅과 verify 메서드를 구현한 AuthInterceptor에 추가하는 조각입니다. spinectx는 공개 pkg/spine, core는 메타데이터, httperr는 공개 오류 패키지입니다.
+연결 인증은 업그레이드 전에 `BeforeUpgrade`에서 수행합니다. 아래 메서드를 `AuthInterceptor`에 구현하고 `app.WebSocketUpgradeInterceptor(auth)`로 등록하세요. 메시지 훅은 연결 후에 실행됩니다.
 
 ```go
-func (i *AuthInterceptor) PreHandshake(
-	ctx spinectx.Ctx,
+func (i *AuthInterceptor) BeforeUpgrade(
+	ctx context.Context,
+	request ws.Handshake,
 	meta core.HandlerMeta,
 ) error {
-	request, ok := ctx.WebSocket()
-	if !ok {
-		return httperr.Unauthorized("HTTP request required")
-	}
 	token := request.Header("Authorization")
 	if token == "" {
 		return httperr.Unauthorized("missing credentials")
@@ -151,7 +146,7 @@ func (i *AuthInterceptor) PreHandshake(
 }
 ```
 
-연결 전 컨텍스트와 메시지 컨텍스트는 원래 요청의 헤더, 쿼리, 쿠키, 원격 주소, 호스트와 요청 URI를 보존합니다. 공개 인터페이스는 [실행 컨텍스트 참조](/ko/reference/api/execution-context#websocket-request-context)를 참고하십시오.
+연결 인증은 `api.WebSocketUpgradeInterceptors(auth)`로 등록합니다. `api.WebSocketInterceptors(limit)`는 프레임별로 실행됩니다.
 
 ## CORS와 쿠키 {#cors-cookies}
 
@@ -181,7 +176,7 @@ app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 ### CORS 사전 요청 확인
 
-다음 독립 앱을 Spine `v0.7.5`과 호환 Echo 플랫폼이 있는 별도 Go 모듈의 `main.go`로 저장하고 실행하세요. `Authorization`은 허용 헤더에 명시합니다.
+다음 독립 앱을 Spine `v0.7.6`과 호환 Echo 플랫폼이 있는 별도 Go 모듈의 `main.go`로 저장하고 실행하세요. `Authorization`은 허용 헤더에 명시합니다.
 
 ```go
 package main

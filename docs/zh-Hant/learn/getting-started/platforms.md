@@ -1,10 +1,10 @@
 # 選擇平台與 DTO 驗證
 
-Spine `v0.7.5` 將 HTTP、WebSocket、事件和 DTO 驗證的公開契約保留在核心中，並將實作作為獨立模組選擇。應用程式只需連接所需實作。
+Spine `v0.7.6` 將 HTTP、WebSocket、事件和 DTO 驗證的公開契約保留在核心中，並將實作作為獨立模組選擇。應用程式只需連接所需實作。
 
 ## 使用 CLI 選擇
 
-依照[安裝指南](/zh-Hant/learn/getting-started/installation)安裝正式版 Spine CLI。本範例使用 CLI `v0.4.4` 和核心 `v0.7.5`。
+依照[安裝指南](/zh-Hant/learn/getting-started/installation)安裝正式版 Spine CLI。本範例使用 CLI `v0.4.6` 和核心 `v0.7.6`。
 
 ```sh
 spine new http-app --module example.com/http-app --channel main --platform nethttp --no-interactive
@@ -45,3 +45,32 @@ spine update --dry-run
 ```
 
 請參閱[發佈通道與安裝](/zh-Hant/community/release-channels)、[輸入移轉](/zh-Hant/learn/migration/v0.7.5)和 [HTTP v3 與啟動選項](/zh-Hant/learn/migration/v0.7.5)。
+
+## spine g websocket
+
+為上方建立的 `chat-app` 新增路由。先預覽變更，再產生檔案。
+
+```sh
+cd chat-app
+spine g websocket chat --path /ws/chat --field message:string --dry-run
+spine g websocket chat --path /ws/chat --field message:string
+```
+
+以下列程式碼取代 `src/websocket/chat/chat_handler.go` 的回呼函式內容，移除未使用的 `errors` 匯入。產生器已註冊控制器。
+
+```go
+return s.sender.Send(ctx, connectionID.Value, ws.TextMessage, []byte(message.Value.Message))
+```
+
+```sh
+gofmt -w src/websocket/chat/chat_handler.go
+spine verify
+```
+
+## Kafka v0.2.0
+
+訂單端設定 `config.Publish = true` 和 `config.Consume = false`，庫存端反向設定。Kafka v0.2.0 使用 `Event` 的第二個參數作為邏輯主題。
+
+應用程式注入的 `publish.Publisher` 的 `Event` 會立即傳送並等待所有發布端回報結果。請處理回傳的錯誤。後續回應失敗也無法撤銷已傳送的事件。
+
+[Kafka](/zh-Hant/reference/examples/msa) / [WebSocket](/zh-Hant/reference/examples/websocket) / [BeforeUpgrade](/zh-Hant/reference/security-configuration) / [DI](/zh-Hant/learn/tutorial/5-database)

@@ -89,7 +89,15 @@ curl http://localhost:8080/greeting
 app.Constructor(constructor.Custom(database.NewDB))
 ```
 
-예를 들어 database.NewDB는 func NewDB() *bun.DB입니다. 객체와 함수 생성자는 반환값 하나만 지원합니다. (T, error)와 가변 인자는 거부하며 일반 []T 인자는 허용합니다. 인터페이스는 정확한 반환 타입 제공자를 우선하며, 없으면 할당 가능한 제공자가 하나여야 합니다.
+생성자 메서드와 `constructor.Custom`에 넘기는 함수는 `T` 또는 `(T, error)`를 반환할 수 있습니다. 오류가 발생하면 준비가 중단됩니다. 가변 인자는 지원하지 않습니다. 인터페이스는 반환 타입이 일치하는 제공자를 우선하고, 없으면 할당 가능한 제공자가 하나여야 합니다.
+
+앱이 임의의 `Close` 메서드를 자동 호출하지 않으므로 `spine.WithShutdownHook`으로 정리 함수를 등록합니다. 종료 훅은 등록 순서대로 Publisher가 닫히기 전에 실행됩니다.
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## 검증과 수명
 

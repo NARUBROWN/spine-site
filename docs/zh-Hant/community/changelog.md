@@ -1,10 +1,20 @@
 # 版本說明
 
-目前 API 用法參見 [0.7.5 移轉指南](/zh-Hant/learn/migration/v0.7.5)。下方發布資訊與歷史記錄以各自標籤為準。
+目前 API 用法參見 [0.7.6 移轉指南](/zh-Hant/learn/migration/v0.7.6)。下方發布資訊與歷史記錄以各自標籤為準。
 
 最新標籤與下一目標版本請查看[版本概覽](/zh-Hant/community/versions)。
 
 Preview、RC、穩定版的選擇與發佈流程，請參閱[發佈通道與安裝](/zh-Hant/community/release-channels)。
+
+## Spine v0.7.6 / CLI v0.4.6
+
+HTTP 每個請求使用 `spinectx.Ctx`，WebSocket 每幀使用 `spinectx.WebSocketCtx`，消費者每次投遞使用 `spinectx.EventCtx`。後兩者實作了 `context.Context`，可直接傳給服務。
+
+應用程式注入的 `publish.Publisher` 的 `Event` 會立即傳送並等待所有發布端回報結果。請處理回傳的錯誤。後續回應失敗也無法撤銷已傳送的事件。
+
+CLI v0.4.6 依已安裝的 CLI 標籤選擇新專案的相依套件來源。正式版使用 `main`，RC 使用 `rc`，Preview 使用 `preview`。可用 `--channel` 覆寫預設值。
+
+[移轉至 0.7.6](/zh-Hant/learn/migration/v0.7.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

@@ -4,7 +4,7 @@ Build signup and login APIs, then retrieve your profile using the JWT issued at 
 
 ## Prerequisites
 
-Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.4` and core `v0.7.5`.
+Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.6` and core `v0.7.6`.
 
 This example uses an in-memory store, plaintext password comparison, and a JWT secret hardcoded in the source to teach the authentication flow. Registered users disappear when the server stops. Before using this in a real service, use password hashing and a JWT secret managed through environment variables.
 

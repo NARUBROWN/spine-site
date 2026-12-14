@@ -1,7 +1,7 @@
 # spine.App API
 
-::: info 0.7.5
-0.7.5 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
+::: info 0.7.6
+0.7.6 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
 :::
 
 アプリの構成、実行、準備済みリソースの所有権を説明します。以下の断片では必要な型と import があるものとします。
@@ -37,7 +37,15 @@ func BuildApplication() (spine.App, boot.Options, error) {
 
 ## 生成契約 {#constructors}
 
-オブジェクトは Constructor(dependencies...) *Self を実装し、役割マーカーで登録します。マーカーのフィールドはコピーしません。Custom は外部の単一戻り値の生成関数も受け取ります。(T, error) と可変長引数は拒否し、通常のスライス引数は許可します。重複、欠落、循環、曖昧なインターフェース提供を検証します。インスタンスはアプリ内で共有します。任意の DI オブジェクトの Close は自動実行しません。
+生成メソッドと `constructor.Custom` に渡す関数は `T` または `(T, error)` を返せます。エラーがあれば準備を中止します。可変長引数は使えません。インターフェースは完全一致を優先し、なければ代入可能な候補が一つ必要です。
+
+終了処理は `spine.WithShutdownHook` で登録します。発行元を閉じる前に登録順で実行されます。任意の `Close` は自動実行されません。
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## コントローラーとルート {#routes}
 
@@ -74,6 +82,8 @@ type App interface {
 	Route(string, string, any, ...api.Option)
 	Interceptor(...core.Interceptor)
 	InterceptorFor(boot.InterceptorScope, ...core.Interceptor)
+	WebSocketInterceptor(...core.WebSocketInterceptor)
+	WebSocketUpgradeInterceptor(...core.WebSocketUpgradeInterceptor)
 	RegisterTransport(core.CustomTransport)
 	Validate(boot.Options) error
 	Prepare(context.Context, boot.Options) (PreparedApplication, error)
@@ -127,3 +137,11 @@ options := boot.Options{
 | WebSocket | boot.WebSocketOptions |
 
 TLS は証明書を読み込んだ tls.Config を渡し、nil は平文 HTTP です。DisableRecover はプラットフォーム capability に依存します。multipart メモリ予算はリクエスト全体の上限ではありません。制限、WebSocket、転送保護は[セキュリティ設定](/ja/reference/security-configuration)、仕様は [OpenAPI](/ja/reference/api/openapi)を参照してください。
+
+## WebSocket
+
+接続認証は `api.WebSocketUpgradeInterceptors(auth)`、フレームごとの検査は `api.WebSocketInterceptors(limit)` で登録します。
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/ja/reference/examples/msa) / [WebSocket](/ja/reference/examples/websocket) / [BeforeUpgrade](/ja/reference/security-configuration) / [DI](/ja/learn/tutorial/5-database)

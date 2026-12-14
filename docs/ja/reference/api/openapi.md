@@ -1,6 +1,6 @@
 # ランタイム OpenAPI
 
-Spine `v0.7.5` は登録された HTTP ルート、ハンドラーの型、validator の記述契約から OpenAPI 3.1.2 JSON を生成します。内蔵の Swagger UI と ReDoc も選択して提供できます。
+Spine `v0.7.6` は登録された HTTP ルート、ハンドラーの型、validator の記述契約から OpenAPI 3.1.2 JSON を生成します。内蔵の Swagger UI と ReDoc も選択して提供できます。
 
 ## 有効化と起動オプション {#options}
 
@@ -112,7 +112,7 @@ validator がない場合、入力パラメーター、リクエストモデル�
 `boot.Options.HTTP.OpenAPI.UI` で画面を選択します。`Enabled: true` を設定して UI を登録し、JSON のみなら `UI` を省略します。以下は正式版 Echo を固定する例です。再現のため `go.mod` と `go.sum` を保存してください。
 
 ```bash
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 ```
 
 以下は、使用する UI を登録する独立したアプリの `main.go` です。既存アプリでは、現在の composition に import と `OpenAPI.UI` の設定を追加してください。
@@ -210,3 +210,7 @@ type OpenAPIUI func(documentPath string) ([]OpenAPIResource, error)
 ドキュメントやアセットのパスが既存の GET、HEAD、WebSocket ルートと重なる場合、準備は `OPENAPI_PATH_CONFLICT` で失敗します。nil の提供者や不正な UI オプションは `OPENAPI_UI_INVALID`、不正なリソースパスや Content-Type は `OPENAPI_UI_RESOURCE_INVALID` になります。
 
 実行例は [Swagger と OpenAPI チュートリアル](/ja/learn/tutorial/8-swagger)、入力モデルは[入力の移行](/ja/learn/migration/v0.7.5)、アプリ API は [spine.App](/ja/reference/api/spine-app)を参照してください。
+
+## JSON Schema `if` / `then`
+
+検証器が条件付き必須ルールを提供すると、リクエストスキーマに `if` と `then` が出力されます。たとえばカード決済の場合だけカード番号を必須にできます。実行時の判定は検証器が行います。

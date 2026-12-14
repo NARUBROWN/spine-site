@@ -6,7 +6,7 @@
 
 ```sh
 go mod init example.com/spine-openapi
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 ```
 
 BuildApplication에서 playground.New()를 WithValidator로 등록합니다. 필수 태그는 요청에서 자동 검사하고 명세에서도 required로 설명합니다. OpenAPI 문서가 요청을 검증하는 것은 아니며 DTO의 임의 Validate 메서드는 자동 실행되거나 문서화되지 않습니다.
@@ -98,3 +98,7 @@ spine contract export --format openapi --output openapi.json
 ## 다음 단계
 
 [OpenAPI 참조](/ko/reference/api/openapi) / [입력 검증](/ko/learn/tutorial/7-error-handling#validation-modes)
+
+## JSON Schema `if` / `then`
+
+검증기가 조건부 필수 규칙을 제공하면 요청 스키마에 `if`와 `then`이 생성됩니다. 예를 들어 결제 방식이 카드일 때만 카드 번호를 필수로 표시할 수 있습니다. 실제 요청 검증은 검증기가 담당합니다.

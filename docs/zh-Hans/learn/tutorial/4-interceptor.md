@@ -109,7 +109,7 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 }
 ```
 
-使用此示例前，将 Auth 和 Audit 拦截器注册到 DI。GET /users 执行 Auth，DELETE /users/:id 依次执行 Auth、Audit。子组继承拦截器，路由选项继续追加。HTTP 全局使用 InterceptorFor(boot.InterceptorHTTP, ...)，HTTP 与 WebSocket 全部使用 app.Interceptor 或 InterceptorAll。避免重复应用同一认证。
+在 DI 中注册 Auth 和 Audit。路由继承分组策略，先执行 Auth。与 WebSocket 共用时，通过 `app.InterceptorFor(boot.InterceptorHTTP, ...)` 限定全局 HTTP 钩子的范围。
 
 ## 验证请求
 
@@ -162,3 +162,11 @@ BeforeResponse 错误优先于处理器错误决定响应。多个钩子失败�
 ## 下一步
 
 [事务](/zh-Hans/learn/tutorial/6-transaction) / [错误处理](/zh-Hans/learn/tutorial/7-error-handling)
+
+## WebSocket
+
+使用 `api.WebSocketUpgradeInterceptors(auth)` 注册连接认证，使用 `api.WebSocketInterceptors(limit)` 逐帧检查。
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/zh-Hans/reference/examples/msa) / [WebSocket](/zh-Hans/reference/examples/websocket) / [BeforeUpgrade](/zh-Hans/reference/security-configuration) / [DI](/zh-Hans/learn/tutorial/5-database)

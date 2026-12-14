@@ -1,10 +1,8 @@
-# spine.Ctx API
+# 执行上下文
 
-::: info 0.7.5
-本文以 0.7.5 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
-:::
+HTTP 每个请求使用 `spinectx.Ctx`，WebSocket 每帧使用 `spinectx.WebSocketCtx`，消费者每次投递使用 `spinectx.EventCtx`。后两者实现了 `context.Context`，可直接传给服务。
 
-## 统一入口 {#public-context}
+## HTTP {#public-context}
 
 HTTP 处理器需要请求上下文时，可以在任意位置声明 `spine.Ctx` 参数。 拦截器接收 `github.com/NARUBROWN/spine/pkg/spine.Ctx`。与根应用包一起导入时使用 `spinectx` 别名。向服务和仓储传递 `ctx.ExecutionContext().Context()` 返回的标准 Go context。仍兼容直接注入 context.Context 的旧处理器。
 
@@ -24,14 +22,13 @@ func readRequest(ctx spinectx.Ctx) {
 }
 ```
 
-## 公开契约 {#contract}
+## spinectx.Ctx {#contract}
 
 ```go
 type Ctx interface {
 	ExecutionContext() ExecutionContextView
 	HTTPRequestContext() (HTTPRequestView, bool)
 	HTTPResponseContext() (HTTPResponseView, bool)
-	WebSocket() (WebSocketView, bool)
 	Get(key string) (any, bool) // Deprecated
 }
 type ExecutionContextView interface {
@@ -41,45 +38,30 @@ type ExecutionContextView interface {
 }
 ```
 
-## 传输视图 {#views}
+## HTTP API {#views}
 
 | getter | 可用操作 |
 | --- | --- |
 | `ExecutionContext()` | Go context 和每次执行的 Get/Set |
 | `HTTPRequestContext()` | Method, Path, Param, Query, Header, MultipartForm |
 | `HTTPResponseContext()` | SetHeader, AddHeader, IsCommitted, WriteStatus/JSON/String/Bytes |
-| `WebSocket()` | handshake 请求、ConnID、MessageType、Payload |
 
-不支持的 getter 返回 nil, false。HTTP 执行提供请求和响应视图；WS handshake 和消息提供 WS 视图。事件执行不保证提供 HTTP/WS 视图。Payload 和 multipart 头部均为副本。
+## 执行上下文 {#lifetime}
 
-## 生命周期与迁移 {#lifetime}
+HTTP 通过 `ExecutionContext()` 调用 `Get` 和 `Set`，消息上下文可直接调用。值只在本次执行中共享。帧结束时取消上下文并保留连接。清理投递上下文后，运行时在成功时发送 ACK，出错或发生 panic 时发送 NACK。后台任务应使用独立上下文。
 
-存储按请求或消息隔离，由该次执行的钩子和处理器共享。所有 AfterCompletion 结束后释放引用；此后 Get 返回 nil, false，Set 不执行操作。执行结束本身不会取消 Go context。WS handshake 与后续消息不共享存储。内部 writer 替换、Bind、SetRoute、EventBus 和 SenderKey 不属于公开契约。事件发布使用 `publish.Event(ctx.ExecutionContext().Context(), event)`；发送使用 `ws.Send(ctx.ExecutionContext().Context(), ws.TextMessage, data)`。默认 HTTP DTO 输入使用输入包装类型。
+## WebSocket {#websocket-request-context}
 
-[输入与 DTO](/zh-Hans/learn/tutorial/2-controller) | [拦截器](/zh-Hans/learn/tutorial/4-interceptor)
-
-## WebSocket 请求视图 {#websocket-request-context}
-
-握手 PreHandshake 和消息钩子均接收 spine.Ctx。先检查 request, ok := ctx.WebSocket()，再读取 Header 或 Cookie。握手时 ConnID 为空，尚无消息类型或 payload，不要假定存在 HTTPRequestContext()。握手与每条消息使用独立 Set/Get 存储。
+使用 `api.WebSocketUpgradeInterceptors(auth)` 注册连接认证，使用 `api.WebSocketInterceptors(limit)` 逐帧检查。
 
 ```go
-type WebSocketRequestView interface {
-	Context() context.Context
-	Path() string
-	Header(string) string
-	Headers() map[string][]string
-	Query(string) string
-	Queries() map[string][]string
-	Cookie(string) (string, bool)
-	Cookies() map[string]string
-	RemoteAddr() string
-	Host() string
-	RequestURI() string
-}
-type WebSocketView interface {
-	WebSocketRequestView
-	ConnID() string
-	MessageType() int
-	Payload() []byte
-}
+r.WS("/chat", func(ctx spinectx.WebSocketCtx, msg input.Message[ChatMessage]) error {
+	return c.service.Handle(ctx, msg.Value)
+}, api.WebSocketUpgradeInterceptors(auth), api.WebSocketInterceptors(limit))
 ```
+
+## publish.Publisher {#event-publishing}
+
+应用注入的 `publish.Publisher` 的 `Event` 会立即发送并等待所有发布端返回结果。请处理返回的错误。后续响应失败也无法撤销已发送的事件。
+
+[Kafka](/zh-Hans/reference/examples/msa) / [WebSocket](/zh-Hans/reference/examples/websocket) / [BeforeUpgrade](/zh-Hans/reference/security-configuration) / [DI](/zh-Hans/learn/tutorial/5-database) / [迁移到 0.7.6](/zh-Hans/learn/migration/v0.7.6)

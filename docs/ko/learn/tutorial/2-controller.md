@@ -8,7 +8,7 @@ Go 1.26 이상과 빈 디렉터리가 필요합니다. 앱 조립은 BuildApplic
 
 ```sh
 go mod init example.com/spine-tutorial
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1
 ```
 
 ## 입력 출처와 이름

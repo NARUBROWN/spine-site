@@ -109,7 +109,7 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 }
 ```
 
-Register both the Auth and Audit interceptors in DI to use this example. GET /users runs Auth; DELETE /users/:id runs Auth then Audit. Child groups inherit interceptors and route options append to them. Use InterceptorFor(boot.InterceptorHTTP, ...) for HTTP globally, or app.Interceptor / InterceptorAll for HTTP and WebSocket. Avoid applying the same authentication twice.
+Register Auth and Audit in DI. Routes inherit group policies, so Auth runs before Audit. In a mixed app, scope global HTTP hooks with `app.InterceptorFor(boot.InterceptorHTTP, ...)`.
 
 ## Try the requests
 
@@ -162,3 +162,11 @@ All four hooks receive spine.Ctx. Use ExecutionContext().Set/Get for values, Exe
 ## Next steps
 
 [Transactions](/en/learn/tutorial/6-transaction) / [Errors](/en/learn/tutorial/7-error-handling)
+
+## WebSocket
+
+Register connection checks with `api.WebSocketUpgradeInterceptors(auth)`. Use `api.WebSocketInterceptors(limit)` for per-frame checks.
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/en/reference/examples/msa) / [WebSocket](/en/reference/examples/websocket) / [BeforeUpgrade](/en/reference/security-configuration) / [DI](/en/learn/tutorial/5-database)

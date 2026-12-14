@@ -1,10 +1,10 @@
 # 플랫폼과 DTO 검증 선택
 
-Spine `v0.7.5`는 HTTP, WebSocket, 이벤트와 DTO 검증의 공개 계약을 코어에 두고 구현을 독립 모듈로 선택합니다. 필요한 구현만 앱에 연결할 수 있습니다.
+Spine `v0.7.6`은 HTTP, WebSocket, 이벤트와 DTO 검증의 공개 계약을 코어에 두고 구현을 독립 모듈로 선택합니다. 필요한 구현만 앱에 연결할 수 있습니다.
 
 ## CLI로 선택하기
 
-[CLI 설치](/ko/learn/getting-started/installation)에서 정식 Spine CLI를 설치하세요. 이 예제는 CLI `v0.4.4`와 코어 `v0.7.5`로 확인했습니다.
+[CLI 설치](/ko/learn/getting-started/installation)에서 정식 Spine CLI를 설치하세요. 이 예제는 CLI `v0.4.6`과 코어 `v0.7.6`으로 확인했습니다.
 
 ```sh
 spine new http-app --module example.com/http-app --channel main --platform nethttp --no-interactive
@@ -45,3 +45,32 @@ spine update --dry-run
 ```
 
 [릴리스 채널과 설치](/ko/community/release-channels), [입력 전환](/ko/learn/migration/v0.7.5), [HTTP v3와 부팅 옵션](/ko/learn/migration/v0.7.5)을 참고하세요.
+
+## spine g websocket
+
+위에서 생성한 `chat-app`에 채팅 경로를 추가합니다. 첫 명령으로 변경 범위를 확인한 뒤 두 번째 명령으로 파일을 생성합니다.
+
+```sh
+cd chat-app
+spine g websocket chat --path /ws/chat --field message:string --dry-run
+spine g websocket chat --path /ws/chat --field message:string
+```
+
+다음 코드로 `src/websocket/chat/chat_handler.go`의 콜백 본문을 교체하고 사용하지 않는 `errors` import를 지우세요. 생성된 컨트롤러는 이미 등록되어 있습니다.
+
+```go
+return s.sender.Send(ctx, connectionID.Value, ws.TextMessage, []byte(message.Value.Message))
+```
+
+```sh
+gofmt -w src/websocket/chat/chat_handler.go
+spine verify
+```
+
+## Kafka v0.2.0
+
+주문 앱에는 `config.Publish = true`, `config.Consume = false`를 설정합니다. 재고 워커는 두 값을 반대로 설정합니다. Kafka v0.2.0에서는 `Event`의 두 번째 인자가 논리 토픽입니다.
+
+앱이 주입한 `publish.Publisher`의 `Event`는 즉시 전송하고 모든 발행 결과를 기다립니다. 반환 오류를 처리하세요. 이후 응답이 실패해도 이미 전송한 이벤트는 취소되지 않습니다.
+
+[Kafka](/ko/reference/examples/msa) / [WebSocket](/ko/reference/examples/websocket) / [BeforeUpgrade](/ko/reference/security-configuration) / [DI](/ko/learn/tutorial/5-database)

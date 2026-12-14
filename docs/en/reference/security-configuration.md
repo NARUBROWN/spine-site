@@ -1,6 +1,6 @@
 # Security configuration
 
-Spine `v0.7.5` applies HTTP and WebSocket size, time, and connection limits. Independent platforms manage broker transport policies. Check the selected platform version and configuration as well.
+Spine `v0.7.6` applies HTTP and WebSocket size, time, and connection limits. Independent platforms manage broker transport policies. Check the selected platform version and configuration as well.
 
 ## Configuration validation
 
@@ -37,8 +37,8 @@ Inspect boot configuration failures through `*boot.ConfigError.Issues`. Check co
 | Consumer transport failures | Recreate the reader with exponential backoff and jitter | `spine.WithEventConsumerRetry` |
 | WebSocket origins | Browser requests allowed only from the same scheme and host | `AllowedOrigins` |
 | WebSocket connections | 1024 established connections and pending connection requests combined | Positive `MaxConnections` or `boot.UnlimitedWebSocketConnections` |
-| WebSocket connection authentication | Only interceptors implementing the optional interface run before the upgrade | Implement `core.WebSocketHandshakeInterceptor` |
-| Global interceptors | Apply to both HTTP and WebSocket | Limit the scope with `InterceptorFor` |
+| WebSocket | `core.WebSocketUpgradeInterceptor` | `app.WebSocketUpgradeInterceptor(auth)` |
+| HTTP | `core.Interceptor` | `app.InterceptorFor(boot.InterceptorHTTP, ...)` |
 | CORS with credentials | Explicit origins required | Cannot combine `*` with `AllowCredentials: true` |
 | Cookies | Reject invalid fields before writing the response | Use `httpx.EncodeCookieValue` when arbitrary values must be preserved |
 
@@ -130,19 +130,14 @@ If `AllowedOrigins` is empty, browser requests must have the same scheme and hos
 
 Connection requests waiting for authentication count toward the connection limit. Requests above the limit are not upgraded; they receive HTTP 503, a `Retry-After` header, and JSON containing the code `WEBSOCKET_CAPACITY_EXCEEDED`.
 
-If connection authentication is required, also implement `core.WebSocketHandshakeInterceptor` on the interceptor. `PreHandshake` runs after a connection slot is reserved and before the HTTP upgrade. It is separate from the per-message `PreHandle`.
-
-Add this fragment to an AuthInterceptor that already implements the four hooks and verify. spinectx imports public pkg/spine; core supplies metadata and httperr supplies public errors.
+Authenticate in `BeforeUpgrade`. Implement the method below on `AuthInterceptor` and register the instance with `app.WebSocketUpgradeInterceptor(auth)`. Message hooks run after the upgrade.
 
 ```go
-func (i *AuthInterceptor) PreHandshake(
-	ctx spinectx.Ctx,
+func (i *AuthInterceptor) BeforeUpgrade(
+	ctx context.Context,
+	request ws.Handshake,
 	meta core.HandlerMeta,
 ) error {
-	request, ok := ctx.WebSocket()
-	if !ok {
-		return httperr.Unauthorized("HTTP request required")
-	}
 	token := request.Header("Authorization")
 	if token == "" {
 		return httperr.Unauthorized("missing credentials")
@@ -151,7 +146,7 @@ func (i *AuthInterceptor) PreHandshake(
 }
 ```
 
-Contexts used before connection establishment and message contexts preserve the original request's headers, queries, cookies, remote address, host, and request URI. For the public interfaces, see the [execution context reference](/en/reference/api/execution-context#websocket-request-context).
+Register connection checks with `api.WebSocketUpgradeInterceptors(auth)`. Use `api.WebSocketInterceptors(limit)` for per-frame checks.
 
 ## CORS and cookies {#cors-cookies}
 
@@ -181,7 +176,7 @@ If a cookie's name, value, path, domain, `SameSite`, or `Priority` is invalid, J
 
 ### Verify CORS preflight
 
-Save this standalone app as `main.go` in a separate Go module with Spine `v0.7.5` and a compatible Echo platform, then run it. `Authorization` is explicitly listed as an allowed header.
+Save this standalone app as `main.go` in a separate Go module with Spine `v0.7.6` and a compatible Echo platform, then run it. `Authorization` is explicitly listed as an allowed header.
 
 ```go
 package main

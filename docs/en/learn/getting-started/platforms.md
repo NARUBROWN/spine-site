@@ -1,10 +1,10 @@
 # Choosing platforms and DTO validation
 
-Spine `v0.7.5` keeps public HTTP, WebSocket, event, and DTO validation contracts in core and selects implementations as independent modules. Connect only the implementations your application needs.
+Spine `v0.7.6` keeps public HTTP, WebSocket, event, and DTO validation contracts in core and selects implementations as independent modules. Connect only the implementations your application needs.
 
 ## Choose with the CLI
 
-Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.4` and core `v0.7.5`.
+Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.6` and core `v0.7.6`.
 
 ```sh
 spine new http-app --module example.com/http-app --channel main --platform nethttp --no-interactive
@@ -45,3 +45,32 @@ spine update --dry-run
 ```
 
 See [release channels and installation](/en/community/release-channels), [input migration](/en/learn/migration/v0.7.5), and [HTTP v3 and boot options](/en/learn/migration/v0.7.5).
+
+## spine g websocket
+
+Add a route to the `chat-app` created above. Preview the changes first, then generate the files.
+
+```sh
+cd chat-app
+spine g websocket chat --path /ws/chat --field message:string --dry-run
+spine g websocket chat --path /ws/chat --field message:string
+```
+
+Replace the callback body in `src/websocket/chat/chat_handler.go` with this line and remove the unused `errors` import. The generator registers the controller for you.
+
+```go
+return s.sender.Send(ctx, connectionID.Value, ws.TextMessage, []byte(message.Value.Message))
+```
+
+```sh
+gofmt -w src/websocket/chat/chat_handler.go
+spine verify
+```
+
+## Kafka v0.2.0
+
+Set `config.Publish = true` and `config.Consume = false` for orders. Reverse both flags for the stock worker. Kafka v0.2.0 uses the second argument of `Event` as the logical topic.
+
+The injected `publish.Publisher` sends immediately. Its `Event` method waits for all publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
+
+[Kafka](/en/reference/examples/msa) / [WebSocket](/en/reference/examples/websocket) / [BeforeUpgrade](/en/reference/security-configuration) / [DI](/en/learn/tutorial/5-database)

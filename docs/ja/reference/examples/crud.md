@@ -4,7 +4,7 @@
 
 ## 事前準備
 
-[インストール手順](/ja/learn/getting-started/installation)に沿って正式版の Spine CLI を導入します。この例では CLI `v0.4.4` とコア `v0.7.5` を使います。
+[インストール手順](/ja/learn/getting-started/installation)に沿って正式版の Spine CLI を導入します。この例では CLI `v0.4.6` とコア `v0.7.6` を使います。
 
 保存したユーザーは、サーバープロセスを終了すると失われます。
 

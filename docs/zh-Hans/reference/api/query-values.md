@@ -1,7 +1,7 @@
 # query.Values 兼容 API
 
-::: info 0.7.5
-本文以 0.7.5 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
+::: info 0.7.6
+本文以 0.7.6 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
 :::
 
 用于维护旧应用的弃用 API 参考。新代码使用 input.Query[T]。

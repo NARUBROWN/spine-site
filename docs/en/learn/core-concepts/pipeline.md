@@ -1,7 +1,7 @@
 # Execution pipeline
 
-::: info 0.7.5
-This documentation targets the 0.7.5 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
+::: info 0.7.6
+This documentation targets the 0.7.6 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
 :::
 
 ## Execution order {#order}
@@ -75,7 +75,7 @@ func (*UserController) RegisterRoutes(r *api.Registry) {
 }
 ```
 
-Register both the Auth and Audit interceptors in DI to use this example. Avoid applying the same policy globally and locally. Role registration provides DI; scope is separate. Groups and subgroups inherit options and route options append to them. Global scopes are InterceptorHTTP, InterceptorWebSocket, and InterceptorAll; All and app.Interceptor apply to HTTP and WS messages.
+Register Auth and Audit in DI. Routes inherit group policies, so Auth runs before Audit. In a mixed app, scope global HTTP hooks with `app.InterceptorFor(boot.InterceptorHTTP, ...)`.
 
 <span id="error-responses"></span>
 
@@ -84,3 +84,11 @@ Register both the Auth and Audit interceptors in DI to use this example. Avoid a
 When both handler and interceptor fail, the interceptor error takes priority for the HTTP response. The last failing BeforeResponse determines the response, while earlier errors remain available to completion hooks. HTTPError accepts only 400–599; ordinary errors and invalid statuses produce a sanitized 500. DB commit, event publication, and socket transmission are not one atomic transaction.
 
 [Complete example](/en/learn/tutorial/4-interceptor) | [Transactions](/en/learn/tutorial/6-transaction)
+
+## WebSocket
+
+Register connection checks with `api.WebSocketUpgradeInterceptors(auth)`. Use `api.WebSocketInterceptors(limit)` for per-frame checks.
+
+`PreMessage` → `PostMessage` → `BeforeMessageCompletion` → `AfterMessageCompletion`
+
+[Kafka](/en/reference/examples/msa) / [WebSocket](/en/reference/examples/websocket) / [BeforeUpgrade](/en/reference/security-configuration) / [DI](/en/learn/tutorial/5-database)

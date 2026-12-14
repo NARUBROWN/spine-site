@@ -89,7 +89,15 @@ curl http://localhost:8080/greeting
 app.Constructor(constructor.Custom(database.NewDB))
 ```
 
-例如 database.NewDB 的签名为 func NewDB() *bun.DB。对象和函数构造器只支持一个返回值。拒绝 (T, error) 与可变参数，允许普通 []T 参数。接口优先匹配返回类型完全一致的提供者，否则必须只有一个可赋值的提供者。
+构造方法和传给 `constructor.Custom` 的函数可返回 `T` 或 `(T, error)`。出错时停止准备。不支持可变参数。接口优先匹配返回类型，否则必须只有一个可赋值的提供者。
+
+使用 `spine.WithShutdownHook` 注册清理函数。应用在关闭发布端前按注册顺序执行，不会自动调用任意 `Close` 方法。
+
+```go
+spine.WithShutdownHook(func(ctx context.Context, db *bun.DB) error {
+	return db.Close()
+})
+```
 
 ## 验证与生命周期
 

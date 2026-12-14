@@ -1,10 +1,8 @@
-# spine.Ctx API
+# Execution contexts
 
-::: info 0.7.5
-This documentation targets the 0.7.5 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
-:::
+HTTP provides a `spinectx.Ctx` per request. WebSocket supplies a `spinectx.WebSocketCtx` per frame and consumers receive a `spinectx.EventCtx` per delivery. Both message contexts implement `context.Context` and can be passed directly to services.
 
-## Common entry point {#public-context}
+## HTTP {#public-context}
 
 When an HTTP handler needs the request context, declare a `spine.Ctx` parameter at any position. Interceptors receive `github.com/NARUBROWN/spine/pkg/spine.Ctx`. Use the `spinectx` alias alongside the root application package. Pass the standard Go context from `ctx.ExecutionContext().Context()` to services and repositories. Direct context.Context injection remains compatible.
 
@@ -24,14 +22,13 @@ func readRequest(ctx spinectx.Ctx) {
 }
 ```
 
-## Public contract {#contract}
+## spinectx.Ctx {#contract}
 
 ```go
 type Ctx interface {
 	ExecutionContext() ExecutionContextView
 	HTTPRequestContext() (HTTPRequestView, bool)
 	HTTPResponseContext() (HTTPResponseView, bool)
-	WebSocket() (WebSocketView, bool)
 	Get(key string) (any, bool) // Deprecated
 }
 type ExecutionContextView interface {
@@ -41,45 +38,30 @@ type ExecutionContextView interface {
 }
 ```
 
-## Transport views {#views}
+## HTTP API {#views}
 
 | Getter | Available operations |
 | --- | --- |
 | `ExecutionContext()` | Go context and per-execution Get/Set |
 | `HTTPRequestContext()` | Method, Path, Param, Query, Header, MultipartForm |
 | `HTTPResponseContext()` | SetHeader, AddHeader, IsCommitted, WriteStatus/JSON/String/Bytes |
-| `WebSocket()` | Handshake request, ConnID, MessageType, Payload |
 
-Unsupported transport getters return nil, false. HTTP executions provide request and response views; WS handshakes and messages provide a WS view. Do not assume HTTP/WS views exist in event executions. Payload and multipart headers are copies.
+## Execution contexts {#lifetime}
 
-## Lifetime and migration {#lifetime}
+Call `Get` and `Set` on `ExecutionContext()` for HTTP and directly on message contexts. Values last for one execution. Finishing a frame cancels its context while leaving the connection open. After clearing a delivery context, the runtime sends ACK on success or NACK on error or panic. Give background work its own context.
 
-The store is isolated per request or message and shared by that execution’s hooks and handler. References are released after all AfterCompletion hooks; subsequent Get returns nil, false and Set does nothing. Execution completion does not itself cancel the Go context. WS handshakes do not share a store with later messages. Internal writer replacement, Bind, SetRoute, EventBus, and SenderKey access are not public contracts. Publish with `publish.Event(ctx.ExecutionContext().Context(), event)` and send with `ws.Send(ctx.ExecutionContext().Context(), ws.TextMessage, data)`. Use input wrappers for default HTTP DTO binding.
+## WebSocket {#websocket-request-context}
 
-[Inputs and DTOs](/en/learn/tutorial/2-controller) | [Interceptors](/en/learn/tutorial/4-interceptor)
-
-## WebSocket request view {#websocket-request-context}
-
-Handshake PreHandshake and message hooks receive spine.Ctx. Check request, ok := ctx.WebSocket() before reading request.Header or Cookie. During handshake, ConnID is empty and no message type or payload exists yet. Do not assume HTTPRequestContext() is available. Handshake and individual messages use separate Set/Get stores.
+Register connection checks with `api.WebSocketUpgradeInterceptors(auth)`. Use `api.WebSocketInterceptors(limit)` for per-frame checks.
 
 ```go
-type WebSocketRequestView interface {
-	Context() context.Context
-	Path() string
-	Header(string) string
-	Headers() map[string][]string
-	Query(string) string
-	Queries() map[string][]string
-	Cookie(string) (string, bool)
-	Cookies() map[string]string
-	RemoteAddr() string
-	Host() string
-	RequestURI() string
-}
-type WebSocketView interface {
-	WebSocketRequestView
-	ConnID() string
-	MessageType() int
-	Payload() []byte
-}
+r.WS("/chat", func(ctx spinectx.WebSocketCtx, msg input.Message[ChatMessage]) error {
+	return c.service.Handle(ctx, msg.Value)
+}, api.WebSocketUpgradeInterceptors(auth), api.WebSocketInterceptors(limit))
 ```
+
+## publish.Publisher {#event-publishing}
+
+The injected `publish.Publisher` sends immediately. Its `Event` method waits for all publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
+
+[Kafka](/en/reference/examples/msa) / [WebSocket](/en/reference/examples/websocket) / [BeforeUpgrade](/en/reference/security-configuration) / [DI](/en/learn/tutorial/5-database) / [Migrate to 0.7.6](/en/learn/migration/v0.7.6)

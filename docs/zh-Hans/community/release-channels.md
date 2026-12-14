@@ -1,6 +1,6 @@
 # 发布渠道与安装
 
-当前 API 用法参见 [0.7.5 迁移指南](/zh-Hans/learn/migration/v0.7.5)。下方发布信息与历史记录以各自标签为准。
+当前 API 用法参见 [0.7.6 迁移指南](/zh-Hans/learn/migration/v0.7.6)。下方发布信息与历史记录以各自标签为准。
 
 Spine 与 CLI 按 Preview、RC、稳定版 (Production) 的顺序发布。根据需要选择 CLI 渠道：提前体验新功能、验证候选版本，或使用稳定版本。
 
@@ -49,7 +49,7 @@ spine version
 
 ## CLI 渠道与应用依赖 {#dependencies}
 
-安装的 CLI 与应用依赖渠道相互独立。从 CLI `v0.4.3` 起，新项目包括交互式创建均默认使用 `main`。`rc` 选择 RC 或更高的正式标签，`preview` 查询 Preview 分支。现有项目的渠道不会自动更改。
+CLI v0.4.6 根据已安装的 CLI 标签选择新项目的依赖渠道。正式版使用 `main`，RC 使用 `rc`，Preview 使用 `preview`。可用 `--channel` 覆盖默认值。
 
 ```bash
 spine new channel-check --module example.com/channel-check --channel main
@@ -95,10 +95,10 @@ CLI 使用独立的版本与发布时间表。核心版本变化时，不要求 
 
 ## 固定与恢复版本 {#pin}
 
-在 CI 和生产环境中，请固定实际已发布的 CLI 标签，并对应用源码、`go.mod` 和 `go.sum` 一同进行版本管理。CLI 标签仅固定工具代码。动态 Preview 配方即使由同一 CLI 执行 `new` 或 `update`，仍会重新解析 `@preview`；复现应用时请使用保存的源码和依赖。以下示例固定到已发布的正式 CLI `v0.4.4`，并不代表最新版本。
+在 CI 和生产环境中，请固定实际已发布的 CLI 标签，并对应用源码、`go.mod` 和 `go.sum` 一同进行版本管理。CLI 标签仅固定工具代码。动态 Preview 配方即使由同一 CLI 执行 `new` 或 `update`，仍会重新解析 `@preview`；复现应用时请使用保存的源码和依赖。以下示例固定到已发布的正式 CLI `v0.4.6`，并不代表最新版本。
 
 ```bash
-go install github.com/NARUBROWN/spine-cli/cmd/spine@v0.4.4
+go install github.com/NARUBROWN/spine-cli/cmd/spine@v0.4.6
 spine version
 ```
 

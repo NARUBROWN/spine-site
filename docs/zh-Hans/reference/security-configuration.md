@@ -1,6 +1,6 @@
 # 安全配置
 
-Spine `v0.7.5` 限制 HTTP 和 WebSocket 的大小、时间与连接数。独立平台负责消息代理传输策略，也请检查所选平台版本和配置。
+Spine `v0.7.6` 限制 HTTP 和 WebSocket 的大小、时间与连接数。独立平台负责消息代理传输策略，也请检查所选平台版本和配置。
 
 ## 配置验证
 
@@ -37,8 +37,8 @@ if err := app.Run(options); err != nil {
 | 消费者传输失败 | 使用指数退避和抖动重新创建读取器 | `spine.WithEventConsumerRetry` |
 | WebSocket 来源 | 浏览器请求仅允许协议和主机相同的来源 | `AllowedOrigins` |
 | WebSocket 连接数 | 连接和等待连接的请求合计 1024 个 | 正数 `MaxConnections` 或 `boot.UnlimitedWebSocketConnections` |
-| WebSocket 连接认证 | 仅在升级前执行实现了可选接口的拦截器 | 实现 `core.WebSocketHandshakeInterceptor` |
-| 全局拦截器 | 同时应用于 HTTP 和 WebSocket | 通过 `InterceptorFor` 限制范围 |
+| WebSocket | `core.WebSocketUpgradeInterceptor` | `app.WebSocketUpgradeInterceptor(auth)` |
+| HTTP | `core.Interceptor` | `app.InterceptorFor(boot.InterceptorHTTP, ...)` |
 | 允许凭据的 CORS | 需要明确的来源 | 不能同时使用 `*` 和 `AllowCredentials: true` |
 | Cookie | 在写入响应前拒绝无效字段 | 需要保留任意值时使用 `httpx.EncodeCookieValue` |
 
@@ -130,19 +130,14 @@ HTTP: &boot.HTTPOptions{
 
 连接上限也包含等待认证的连接请求。超出上限的请求不会升级，而是返回 HTTP 503、`Retry-After` 响应头，以及包含 `WEBSOCKET_CAPACITY_EXCEEDED` 代码的 JSON。
 
-需要连接认证时，请为拦截器同时实现 `core.WebSocketHandshakeInterceptor`。`PreHandshake` 在预留连接名额后、HTTP 升级前执行。它独立于针对每条消息执行的 `PreHandle`。
-
-将此片段添加到已实现四个钩子和 verify 的 AuthInterceptor。spinectx 导入公开 pkg/spine，core 提供元数据，httperr 提供公开错误。
+在 `BeforeUpgrade` 中验证连接。在 `AuthInterceptor` 上实现以下方法并用 `app.WebSocketUpgradeInterceptor(auth)` 注册。消息钩子在升级后执行。
 
 ```go
-func (i *AuthInterceptor) PreHandshake(
-	ctx spinectx.Ctx,
+func (i *AuthInterceptor) BeforeUpgrade(
+	ctx context.Context,
+	request ws.Handshake,
 	meta core.HandlerMeta,
 ) error {
-	request, ok := ctx.WebSocket()
-	if !ok {
-		return httperr.Unauthorized("HTTP request required")
-	}
 	token := request.Header("Authorization")
 	if token == "" {
 		return httperr.Unauthorized("missing credentials")
@@ -151,7 +146,7 @@ func (i *AuthInterceptor) PreHandshake(
 }
 ```
 
-连接前上下文和消息上下文会保留原始请求的请求头、查询参数、Cookie、远程地址、主机和请求 URI。公开接口请参阅[执行上下文参考](/zh-Hans/reference/api/execution-context#websocket-request-context)。
+使用 `api.WebSocketUpgradeInterceptors(auth)` 注册连接认证，使用 `api.WebSocketInterceptors(limit)` 逐帧检查。
 
 ## CORS 和 Cookie {#cors-cookies}
 
@@ -181,7 +176,7 @@ app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 ### 验证 CORS 预检
 
-将以下独立应用保存为安装 Spine `v0.7.5` 和兼容 Echo 平台的独立 Go 模块中的 `main.go`，然后运行。`Authorization` 已明确列入允许的请求头。
+将以下独立应用保存为安装 Spine `v0.7.6` 和兼容 Echo 平台的独立 Go 模块中的 `main.go`，然后运行。`Authorization` 已明确列入允许的请求头。
 
 ```go
 package main

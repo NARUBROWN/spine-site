@@ -6,7 +6,7 @@ Spine은 Go 코드로 역할별 생성자, 컨트롤러 라우트와 인터셉�
 
 ```sh
 go mod init example.com/spine-intro
-go get github.com/NARUBROWN/spine@v0.7.5 github.com/NARUBROWN/spine-echo-platform@v0.2.1
+go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1
 ```
 
 Go 1.26 이상에서 main.go로 저장하고 go run .을 실행합니다. 다른 터미널의 curl `http://localhost:8080/greeting`은 hello를 반환합니다.

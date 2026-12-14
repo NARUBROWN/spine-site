@@ -1,7 +1,7 @@
 # 处理器元数据
 
-::: info 0.7.5
-本文以 0.7.5 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
+::: info 0.7.6
+本文以 0.7.6 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
 :::
 
 `core.HandlerMeta` 是处理器信息的副本，不能修改执行注册或 writer。

@@ -201,7 +201,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 	if err != nil {
 		return nil, boot.Options{}, err
 	}
-	app := spine.New(echoplatform.Option(), spine.WithValidator(engine))
+	app := spine.New(echoplatform.Option(), spine.WithValidator(engine), spine.WithShutdownHook(database.CloseDB))
 	app.Constructor(
 		constructor.Custom(database.NewDB),
 		constructor.Interceptor(&interceptor.TxInterceptor{}),

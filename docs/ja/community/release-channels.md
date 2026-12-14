@@ -1,6 +1,6 @@
 # リリースチャンネルとインストール
 
-現在の API は [0.7.5 移行案内](/ja/learn/migration/v0.7.5)を参照してください。以下の公開情報と過去の記録は各タグの内容です。
+現在の API は [0.7.6 移行案内](/ja/learn/migration/v0.7.6)を参照してください。以下の公開情報と過去の記録は各タグの内容です。
 
 Spine と CLI は Preview、RC、安定版 (Production) の順にリリースします。開発中の変更を試すか、リリース候補を検証するか、安定版を使うかに応じて CLI のチャンネルを選びます。
 
@@ -49,7 +49,7 @@ RC ブランチの現在のコードをインストールします。Preview の
 
 ## CLI チャンネルとアプリの依存関係 {#dependencies}
 
-CLI のインストールとアプリの依存関係チャンネルは別です。CLI `v0.4.3` 以降、新規プロジェクトは対話型の作成でも `main` が既定です。`rc` は RC またはそれより新しい正式タグを選び、`preview` は Preview ブランチを参照します。既存プロジェクトのチャンネルは自動変更されません。
+CLI v0.4.6 では新規アプリの依存先は CLI のタグで決まります。安定版は `main`、RC は `rc`、Preview は `preview` です。`--channel` で変更できます。
 
 ```bash
 spine new channel-check --module example.com/channel-check --channel main
@@ -95,10 +95,10 @@ CLI はコアと異なるバージョンと日程でリリースします。コ�
 
 ## バージョンの固定と復元 {#pin}
 
-CI や本番環境では、実際に公開された CLI タグを固定し、アプリのソース、`go.mod`、`go.sum` も一緒にバージョン管理します。CLI タグが固定するのはツールのコードだけです。Preview の動的レシピは同じ CLI でも `new` や `update` の実行時に `@preview` を再度解決するため、アプリの再現には保存したソースと依存関係を使ってください。次の例は公開済みの正式 CLI `v0.4.4` に固定するもので、最新バージョンの指定ではありません。
+CI や本番環境では、実際に公開された CLI タグを固定し、アプリのソース、`go.mod`、`go.sum` も一緒にバージョン管理します。CLI タグが固定するのはツールのコードだけです。Preview の動的レシピは同じ CLI でも `new` や `update` の実行時に `@preview` を再度解決するため、アプリの再現には保存したソースと依存関係を使ってください。次の例は公開済みの正式 CLI `v0.4.6` に固定するもので、最新バージョンの指定ではありません。
 
 ```bash
-go install github.com/NARUBROWN/spine-cli/cmd/spine@v0.4.4
+go install github.com/NARUBROWN/spine-cli/cmd/spine@v0.4.6
 spine version
 ```
 

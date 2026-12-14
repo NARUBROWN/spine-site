@@ -1,6 +1,8 @@
 # インストールと最初のアプリ
 
-Spine CLI `v0.4.4` を使い、コア `v0.7.5` で動く HTTP アプリを作成します。CLI とアプリ依存関係のチャネルは[リリースチャネル](/ja/community/release-channels)を参照してください。
+Spine CLI `v0.4.6` を使い、コア `v0.7.6` で動く HTTP アプリを作成します。CLI とアプリ依存関係のチャネルは[リリースチャネル](/ja/community/release-channels)を参照してください。
+
+CLI v0.4.6 では新規アプリの依存先は CLI のタグで決まります。安定版は `main`、RC は `rc`、Preview は `preview` です。`--channel` で変更できます。
 
 ## 要件
 
@@ -19,7 +21,7 @@ go install github.com/NARUBROWN/spine-cli/cmd/spine@latest
 spine version
 ```
 
-`spine version` でインストールされたバージョンを確認します。同じ CLI を使うには、インストールコマンドに `@v0.4.4` を指定してください。`spine update` はアプリの依存関係を更新します。
+`spine version` でインストールされたバージョンを確認します。同じ CLI を使うには、インストールコマンドに `@v0.4.6` を指定してください。`spine update` はアプリの依存関係を更新します。
 
 ## プロジェクト作成
 
@@ -31,7 +33,7 @@ spine doctor
 spine inspect
 ```
 
-CLI レシピが互換版を選びます。go.mod でコア 0.7.5 API とプラットフォームの組み合わせを確認してください。既定は layered-v1 です。--validator playground は BuildApplication に検証器を組み立て、既定の none はタグ検証を有効にしません。生成ではアプリ資源やリスナーを起動しません。
+CLI レシピが互換版を選びます。go.mod でコア 0.7.6 API とプラットフォームの組み合わせを確認してください。既定は layered-v1 です。--validator playground は BuildApplication に検証器を組み立て、既定の none はタグ検証を有効にしません。生成ではアプリ資源やリスナーを起動しません。
 
 ```text
 my-app/
