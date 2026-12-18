@@ -1,10 +1,10 @@
 {
   "schema_version": "spine.site-releases/v1",
-  "checked_at": "2026-12-17T09:55:32Z",
+  "checked_at": "2026-12-18T09:40:05Z",
   "repositories": [
     {
       "name": "spine",
-      "target_version": "v0.7.6",
+      "target_version": "v0.7.7",
       "policy_url": "https://github.com/NARUBROWN/spine/blob/preview/.github/release-policy.json",
       "tags_url": "https://github.com/NARUBROWN/spine/tags",
       "milestones_url": "https://github.com/NARUBROWN/spine/milestones",
