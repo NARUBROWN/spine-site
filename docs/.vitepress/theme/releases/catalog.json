@@ -1,15 +1,39 @@
 {
   "schema_version": "spine.site-releases/v1",
-  "checked_at": "2026-12-23T10:08:33Z",
+  "checked_at": "2026-12-24T10:27:03Z",
   "repositories": [
     {
       "name": "spine",
-      "target_version": "v0.7.7",
+      "target_version": "v0.8.0",
       "policy_url": "https://github.com/NARUBROWN/spine/blob/preview/.github/release-policy.json",
       "tags_url": "https://github.com/NARUBROWN/spine/tags",
       "milestones_url": "https://github.com/NARUBROWN/spine/milestones",
       "actions_url": "https://github.com/NARUBROWN/spine/actions",
       "tags": [
+        {
+          "version": "v0.8.0",
+          "channel": "stable",
+          "tag_url": "https://github.com/NARUBROWN/spine/tree/v0.8.0",
+          "published_at": "2026-12-24T04:15:52Z",
+          "notes_url": "https://github.com/NARUBROWN/spine/releases/tag/v0.8.0",
+          "manifest_url": "https://github.com/NARUBROWN/spine/releases/download/v0.8.0/release-manifest.json"
+        },
+        {
+          "version": "v0.8.0-rc.1",
+          "channel": "rc",
+          "tag_url": "https://github.com/NARUBROWN/spine/tree/v0.8.0-rc.1",
+          "published_at": null,
+          "notes_url": null,
+          "manifest_url": null
+        },
+        {
+          "version": "v0.8.0-preview.1",
+          "channel": "preview",
+          "tag_url": "https://github.com/NARUBROWN/spine/tree/v0.8.0-preview.1",
+          "published_at": null,
+          "notes_url": null,
+          "manifest_url": null
+        },
         {
           "version": "v0.7.6",
           "channel": "stable",
@@ -494,12 +518,36 @@
     },
     {
       "name": "spine-cli",
-      "target_version": "v0.4.6",
+      "target_version": "v0.4.7",
       "policy_url": "https://github.com/NARUBROWN/spine-cli/blob/preview/.github/release-policy.json",
       "tags_url": "https://github.com/NARUBROWN/spine-cli/tags",
       "milestones_url": "https://github.com/NARUBROWN/spine-cli/milestones",
       "actions_url": "https://github.com/NARUBROWN/spine-cli/actions",
       "tags": [
+        {
+          "version": "v0.4.7",
+          "channel": "stable",
+          "tag_url": "https://github.com/NARUBROWN/spine-cli/tree/v0.4.7",
+          "published_at": "2026-12-24T03:35:35Z",
+          "notes_url": "https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.7",
+          "manifest_url": "https://github.com/NARUBROWN/spine-cli/releases/download/v0.4.7/release-manifest.json"
+        },
+        {
+          "version": "v0.4.7-rc.1",
+          "channel": "rc",
+          "tag_url": "https://github.com/NARUBROWN/spine-cli/tree/v0.4.7-rc.1",
+          "published_at": null,
+          "notes_url": null,
+          "manifest_url": null
+        },
+        {
+          "version": "v0.4.7-preview.1",
+          "channel": "preview",
+          "tag_url": "https://github.com/NARUBROWN/spine-cli/tree/v0.4.7-preview.1",
+          "published_at": null,
+          "notes_url": null,
+          "manifest_url": null
+        },
         {
           "version": "v0.4.6",
           "channel": "stable",
