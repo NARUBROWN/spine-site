@@ -1,7 +1,7 @@
 # Interceptor API
 
-::: info 0.7.6
-本文以 0.7.6 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
+::: info 0.8.0
+本文以 0.8.0 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
 :::
 
 ## 执行顺序 {#order}
@@ -40,7 +40,9 @@ type Interceptor interface {
 
 ## 应用范围 {#scope}
 
-本站示例中，所有拦截器都先通过 `app.Constructor` 注册。实现 `Constructor` 方法的自定义拦截器使用 `constructor.Interceptor(&Auth{})` 注册，应用时传入 `(*Auth)(nil)` 这样的 typed nil，从容器获取实例。不要直接向应用 API 传入 `&Auth{}`：当前实现会跳过构造方法并直接执行该对象。注册和指定应用范围是两个独立步骤。
+从 v0.8.0 起，HTTP、WebSocket 帧和升级拦截器无论是全局还是路由级都必须通过 `app.Constructor` 注册。应用时 `&Auth{}` 和 `(*Auth)(nil)` 都只标识类型。容器提供已注册的实例，请通过构造方法传入配置。
+
+如果 `Validate` 或 `Prepare` 报告 `INTERCEPTOR_UNREGISTERED`，请注册缺失的类型。出现 `INTERCEPTOR_DEPENDENCIES_INVALID` 时，检查构造方法的依赖项。
 
 ```go
 app.Constructor(constructor.Interceptor(&AuthInterceptor{}))

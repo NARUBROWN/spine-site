@@ -4,7 +4,7 @@ Use the default layered-v1 layout to separate assembly, HTTP controllers and sta
 
 ## Create the project
 
-Create an app with Spine CLI `v0.4.6`. Check the core and platform versions in the generated `go.mod`.
+Create an app with Spine CLI `v0.4.7`. Check the core and platform versions in the generated `go.mod`.
 
 ```sh
 spine new my-app --module example.com/my-app --channel main --validator playground --no-interactive
@@ -102,7 +102,7 @@ spine generate resource user
 spine --help
 ```
 
-The default layered-v1 resource generator creates a lookup skeleton. Implement full CRUD, database access and business rules yourself. Do not duplicate generated role registrations. Check RegisterRoutes and constructor roles. Inspect spine --help for the generators supported by each layout.
+`resource` creates a domain, repository, service, controller and DI registration. `RegisterRoutes` starts empty. Add handlers, routes and database logic yourself.
 
 ## Verify and run
 
@@ -119,3 +119,7 @@ Expect {"status":"ok"}. contract check checks static contracts; verify also runs
 ## Next steps
 
 [Controllers](/en/learn/tutorial/2-controller) / [DI](/en/learn/tutorial/3-dependency-injection) / [Interceptors](/en/learn/tutorial/4-interceptor)
+
+---
+
+[Generate code and register routes](/en/learn/cli/generate) / [AI agents and automation](/en/learn/cli/agents)

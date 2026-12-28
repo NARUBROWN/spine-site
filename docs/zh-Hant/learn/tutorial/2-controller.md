@@ -8,7 +8,7 @@
 
 ```sh
 go mod init example.com/spine-tutorial
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1
 ```
 
 ## 輸入來源與名稱
@@ -142,3 +142,7 @@ curl -i http://localhost:8080/users/id/not-a-number
 ## 下一步
 
 [DI](/zh-Hant/learn/tutorial/3-dependency-injection) / [OpenAPI](/zh-Hant/reference/api/openapi)
+
+---
+
+[程式碼產生與路由註冊](/zh-Hant/learn/cli/generate) / [專案檢查與疑難排解](/zh-Hant/learn/cli/checks)

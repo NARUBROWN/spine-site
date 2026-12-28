@@ -4,7 +4,7 @@
 
 ## 建立專案
 
-使用 Spine CLI `v0.4.6` 建立應用程式。請在產生的 `go.mod` 中確認核心與平台版本。
+使用 Spine CLI `v0.4.7` 建立應用程式。請在產生的 `go.mod` 中確認核心與平台版本。
 
 ```sh
 spine new my-app --module example.com/my-app --channel main --validator playground --no-interactive
@@ -102,7 +102,7 @@ spine generate resource user
 spine --help
 ```
 
-預設 layered-v1 的 resource 產生查詢骨架，完整 CRUD、資料庫存取與業務規則須自行實作。不要重複角色註冊，檢查 RegisterRoutes 與 Constructor 角色。各配置支援的產生器可透過 spine --help 查看。
+`resource` 建立 domain、repository、service、controller 和 DI 註冊。`RegisterRoutes` 起初為空，需另加處理器、路由與資料庫邏輯。
 
 ## 驗證與執行
 
@@ -119,3 +119,7 @@ curl http://localhost:8080/health
 ## 下一步
 
 [控制器](/zh-Hant/learn/tutorial/2-controller) / [DI](/zh-Hant/learn/tutorial/3-dependency-injection) / [攔截器](/zh-Hant/learn/tutorial/4-interceptor)
+
+---
+
+[程式碼產生與路由註冊](/zh-Hant/learn/cli/generate) / [AI 代理與自動化](/zh-Hant/learn/cli/agents)

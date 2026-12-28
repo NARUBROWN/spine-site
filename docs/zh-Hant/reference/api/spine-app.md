@@ -1,10 +1,20 @@
 # spine.App API
 
-::: info 0.7.6
-本文以 0.7.6 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
+::: info 0.8.0
+本文以 0.8.0 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
 :::
 
 介紹應用組裝、執行與準備結果的資源所有權。以下片段假設應用已具備所需型別與匯入。
+
+## v0.8.0
+
+從 v0.8.0 起，HTTP、WebSocket 訊框和升級攔截器無論是全域或路由層級都必須透過 `app.Constructor` 註冊。套用時 `&Auth{}` 和 `(*Auth)(nil)` 都只代表型別。容器提供已註冊的執行個體，請透過建構方法傳入設定。
+
+用 `spine.WithEventPublishDestinations` 為各介接器指定目的地，用 `publish.WithAdapters` 為單次呼叫選擇介接器。目的地沒有相符項目時回傳 `publish.ErrDestinationUnrouted`，介接器名稱未知時回傳 `publish.ErrUnknownAdapter`。
+
+將 `*slog.Logger` 傳入 `spine.WithLogger`。HTTP panic 和未處理的 5xx 會記錄為 `ERROR`。關閉時間按階段分配，請在處理請求與訊息時測試關閉流程。
+
+[從 Spine v0.7.6 移轉至 v0.8.0](/zh-Hant/learn/migration/v0.8.0)
 
 <span id="platform-options"></span>
 

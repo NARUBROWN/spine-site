@@ -62,6 +62,6 @@ r.WS("/chat", func(ctx spinectx.WebSocketCtx, msg input.Message[ChatMessage]) er
 
 ## publish.Publisher {#event-publishing}
 
-앱이 주입한 `publish.Publisher`의 `Event`는 즉시 전송하고 모든 발행 결과를 기다립니다. 반환 오류를 처리하세요. 이후 응답이 실패해도 이미 전송한 이벤트는 취소되지 않습니다.
+앱이 주입한 `publish.Publisher`의 `Event`는 즉시 전송하고 선택된 어댑터의 발행 결과를 기다립니다. 반환 오류를 처리하세요. 이후 응답이 실패해도 이미 전송한 이벤트는 취소되지 않습니다.
 
-[Kafka](/ko/reference/examples/msa) / [WebSocket](/ko/reference/examples/websocket) / [BeforeUpgrade](/ko/reference/security-configuration) / [DI](/ko/learn/tutorial/5-database) / [0.7.6으로 전환하기](/ko/learn/migration/v0.7.6)
+[Kafka](/ko/reference/examples/msa) / [WebSocket](/ko/reference/examples/websocket) / [BeforeUpgrade](/ko/reference/security-configuration) / [DI](/ko/learn/tutorial/5-database) / [0.8.0으로 전환하기](/ko/learn/migration/v0.8.0)

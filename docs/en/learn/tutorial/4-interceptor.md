@@ -8,7 +8,7 @@ Global and route PreHandle hooks both run before input binding. Authentication f
 
 Replace main.go. The fixed token is for learning. constructor.Interceptor registers DI; api.Interceptors chooses scope. (*Auth)(nil) marks a registered type to resolve from DI.
 
-In this site’s examples, register every interceptor with `app.Constructor` before applying it. Register custom interceptors that implement a `Constructor` method with `constructor.Interceptor(&Auth{})`, then pass a typed nil such as `(*Auth)(nil)` to resolve the instance from the container. Do not pass `&Auth{}` directly to an application API: the current implementation executes that object without calling its constructor. Registration and scope selection are separate steps.
+`v0.8.0` requires registration through `app.Constructor` for every global and route interceptor, including HTTP, WebSocket frames and upgrades. At the point of use, both `&Auth{}` and `(*Auth)(nil)` identify a type. The container supplies the registered instance and ignores marker fields. Pass configuration through the constructor.
 
 ```go
 package main

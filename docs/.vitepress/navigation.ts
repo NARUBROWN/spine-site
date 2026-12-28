@@ -10,6 +10,17 @@ const sectionPaths = {
         "learn/getting-started/first-app",
         "learn/getting-started/platforms"
     ],
+    "cli": [
+        "learn/cli/projects",
+        "learn/cli/generate",
+        "learn/cli/build",
+        "learn/cli/checks",
+        "learn/cli/export",
+        "learn/cli/frontend",
+        "learn/cli/cloud",
+        "learn/cli/agents",
+        "learn/cli/migration"
+    ],
     "tutorial": [
         "learn/tutorial/1-project-structure",
         "learn/tutorial/2-controller",
@@ -44,6 +55,7 @@ const sectionPaths = {
         "reference/security-configuration"
     ],
     "preview": [
+        "learn/migration/v0.8.0",
         "learn/migration/v0.7.6",
         "learn/migration/v0.7.5"
     ],
@@ -75,6 +87,7 @@ const copy = {
         "participate": "릴리스와 참여",
         "groups": [
             "시작하기",
+            "Spine CLI",
             "튜토리얼",
             "핵심 개념",
             "API 참조",
@@ -96,6 +109,7 @@ const copy = {
         "participate": "Releases and community",
         "groups": [
             "Getting started",
+            "Spine CLI",
             "Tutorial",
             "Core concepts",
             "API reference",
@@ -117,6 +131,7 @@ const copy = {
         "participate": "リリースと参加",
         "groups": [
             "はじめに",
+            "Spine CLI",
             "チュートリアル",
             "基本概念",
             "API リファレンス",
@@ -138,6 +153,7 @@ const copy = {
         "participate": "发布与参与",
         "groups": [
             "入门",
+            "Spine CLI",
             "教程",
             "核心概念",
             "API 参考",
@@ -159,6 +175,7 @@ const copy = {
         "participate": "發佈與參與",
         "groups": [
             "入門",
+            "Spine CLI",
             "教學",
             "核心概念",
             "API 參考",
@@ -174,6 +191,15 @@ const copy = {
 
 const pageLabels: Record<SiteLocale, Record<string, string>> = {
     "ko": {
+        "learn/cli/projects": "프로젝트 생성과 업데이트",
+        "learn/cli/generate": "코드 생성과 라우트 등록",
+        "learn/cli/build": "개발 서버와 빌드",
+        "learn/cli/checks": "프로젝트 검사와 오류 해결",
+        "learn/cli/export": "API 명세 내보내기",
+        "learn/cli/frontend": "React CSR과 환경 변수",
+        "learn/cli/cloud": "Spine Cloud 인증과 배포",
+        "learn/cli/agents": "AI 에이전트와 자동화",
+        "learn/cli/migration": "CLI v0.4.6에서 v0.4.7로",
         "learn/getting-started/intro": "소개",
         "reference/api/spine-app": "spine.App",
         "community/": "개요",
@@ -195,6 +221,7 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "learn/core-concepts/handler-meta": "HandlerMeta",
         "learn/core-concepts/query-values": "쿼리 입력 사용법",
         "learn/core-concepts/httperr": "httperr 패키지",
+        "learn/migration/v0.8.0": "0.8.0 API로 전환",
         "learn/migration/v0.7.6": "0.7.6 API로 전환",
         "learn/migration/v0.7.5": "0.7.5 API로 전환",
         "reference/api/openapi": "런타임 OpenAPI",
@@ -214,6 +241,15 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "docs": "문서 안내"
     },
     "en": {
+        "learn/cli/projects": "Create and update projects",
+        "learn/cli/generate": "Generate code and register routes",
+        "learn/cli/build": "Development server and builds",
+        "learn/cli/checks": "Check and troubleshoot a project",
+        "learn/cli/export": "Export API specifications",
+        "learn/cli/frontend": "React CSR and environment variables",
+        "learn/cli/cloud": "Sign in and deploy to Spine Cloud",
+        "learn/cli/agents": "AI agents and automation",
+        "learn/cli/migration": "Upgrade CLI v0.4.6 to v0.4.7",
         "learn/getting-started/intro": "Introduction",
         "reference/api/spine-app": "spine.App",
         "community/": "Overview",
@@ -235,6 +271,7 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "learn/core-concepts/handler-meta": "HandlerMeta",
         "learn/core-concepts/query-values": "Read query inputs",
         "learn/core-concepts/httperr": "httperr",
+        "learn/migration/v0.8.0": "Migrate to the 0.8.0 API",
         "learn/migration/v0.7.6": "Migrate to the 0.7.6 API",
         "learn/migration/v0.7.5": "Migrate to the 0.7.5 API",
         "reference/api/openapi": "Runtime OpenAPI",
@@ -254,6 +291,15 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "docs": "Documentation map"
     },
     "ja": {
+        "learn/cli/projects": "プロジェクトの作成と更新",
+        "learn/cli/generate": "コード生成とルート登録",
+        "learn/cli/build": "開発サーバーとビルド",
+        "learn/cli/checks": "プロジェクトの検査と問題解決",
+        "learn/cli/export": "API 仕様の出力",
+        "learn/cli/frontend": "React CSR と環境変数",
+        "learn/cli/cloud": "Spine Cloud の認証とデプロイ",
+        "learn/cli/agents": "AI エージェントと自動化",
+        "learn/cli/migration": "CLI v0.4.6 から v0.4.7 へ",
         "learn/getting-started/intro": "紹介",
         "reference/api/spine-app": "spine.App",
         "community/": "概要",
@@ -275,6 +321,7 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "learn/core-concepts/handler-meta": "HandlerMeta",
         "learn/core-concepts/query-values": "クエリ入力の使い方",
         "learn/core-concepts/httperr": "httperr パッケージ",
+        "learn/migration/v0.8.0": "0.8.0 API への移行",
         "learn/migration/v0.7.6": "0.7.6 API への移行",
         "learn/migration/v0.7.5": "0.7.5 API への移行",
         "reference/api/openapi": "ランタイム OpenAPI",
@@ -294,6 +341,15 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "docs": "ドキュメント案内"
     },
     "zh-Hans": {
+        "learn/cli/projects": "创建与更新项目",
+        "learn/cli/generate": "代码生成与路由注册",
+        "learn/cli/build": "开发服务器与构建",
+        "learn/cli/checks": "项目检查与排错",
+        "learn/cli/export": "导出 API 规范",
+        "learn/cli/frontend": "React CSR 与环境变量",
+        "learn/cli/cloud": "Spine Cloud 认证与部署",
+        "learn/cli/agents": "AI 智能体与自动化",
+        "learn/cli/migration": "从 CLI v0.4.6 升级到 v0.4.7",
         "learn/getting-started/intro": "简介",
         "reference/api/spine-app": "spine.App",
         "community/": "概览",
@@ -315,6 +371,7 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "learn/core-concepts/handler-meta": "HandlerMeta",
         "learn/core-concepts/query-values": "读取查询输入",
         "learn/core-concepts/httperr": "httperr",
+        "learn/migration/v0.8.0": "迁移到 0.8.0 API",
         "learn/migration/v0.7.6": "迁移到 0.7.6 API",
         "learn/migration/v0.7.5": "迁移到 0.7.5 API",
         "reference/api/openapi": "运行时 OpenAPI",
@@ -334,6 +391,15 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "docs": "文档导航"
     },
     "zh-Hant": {
+        "learn/cli/projects": "建立與更新專案",
+        "learn/cli/generate": "程式碼產生與路由註冊",
+        "learn/cli/build": "開發伺服器與建置",
+        "learn/cli/checks": "專案檢查與疑難排解",
+        "learn/cli/export": "匯出 API 規格",
+        "learn/cli/frontend": "React CSR 與環境變數",
+        "learn/cli/cloud": "Spine Cloud 驗證與部署",
+        "learn/cli/agents": "AI 代理與自動化",
+        "learn/cli/migration": "從 CLI v0.4.6 升級至 v0.4.7",
         "learn/getting-started/intro": "簡介",
         "reference/api/spine-app": "spine.App",
         "community/": "概覽",
@@ -355,6 +421,7 @@ const pageLabels: Record<SiteLocale, Record<string, string>> = {
         "learn/core-concepts/handler-meta": "HandlerMeta",
         "learn/core-concepts/query-values": "讀取查詢輸入",
         "learn/core-concepts/httperr": "httperr",
+        "learn/migration/v0.8.0": "移轉至 0.8.0 API",
         "learn/migration/v0.7.6": "移轉至 0.7.6 API",
         "learn/migration/v0.7.5": "移轉至 0.7.5 API",
         "reference/api/openapi": "執行階段 OpenAPI",
@@ -396,9 +463,10 @@ export function documentationSections(locale: SiteLocale) {
 export function siteNavigation(locale: SiteLocale): Pick<DefaultTheme.Config, 'nav' | 'sidebar'> {
     const text = copy[locale]
     const sections = documentationSections(locale)
+    const section = (id: SectionId) => sections.find(item => item.id === id)!
     const docs: DefaultTheme.SidebarItem[] = [
         page(locale, 'docs'),
-        ...sections.slice(0, 7).map(section => ({
+        ...sections.filter(item => !['releases', 'community', 'product'].includes(item.id)).map(section => ({
             text: section.text,
             items: section.items,
             ...(section.id === 'getting-started' || section.id === 'operations' ? {} : { collapsed: true })
@@ -409,10 +477,10 @@ export function siteNavigation(locale: SiteLocale): Pick<DefaultTheme.Config, 'n
         [`/${locale}/learn/`]: docs,
         [`/${locale}/reference/`]: docs,
         [`/${locale}/learn/migration/`]: docs,
-        [`/${locale}/community/versions`]: [sections[7]],
-        [`/${locale}/community/release-channels`]: [sections[7]],
-        [`/${locale}/community/changelog`]: [sections[7]],
-        [`/${locale}/community/`]: [sections[8]]
+        [`/${locale}/community/versions`]: [section('releases')],
+        [`/${locale}/community/release-channels`]: [section('releases')],
+        [`/${locale}/community/changelog`]: [section('releases')],
+        [`/${locale}/community/`]: [section('community')]
     }
     return {
         nav: [
@@ -428,7 +496,7 @@ export function siteNavigation(locale: SiteLocale): Pick<DefaultTheme.Config, 'n
 export function footerNavigation(locale: SiteLocale) {
     const text = copy[locale]
     return [
-        { title: text.docs, items: ['docs', 'learn/getting-started/first-app', 'reference/api/spine-app', 'reference/security-configuration'].map(path => page(locale, path)) },
+        { title: text.docs, items: ['docs', 'learn/getting-started/first-app', 'learn/cli/projects', 'reference/api/spine-app', 'reference/security-configuration'].map(path => page(locale, path)) },
         { title: text.preview, items: sectionPaths.preview.map(path => page(locale, path)) },
         { title: text.participate, items: ['community/versions', 'community/release-channels', 'community/contributing', 'enterprise-support'].map(path => page(locale, path)) }
     ]

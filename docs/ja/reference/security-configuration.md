@@ -1,6 +1,12 @@
 # セキュリティ設定
 
-Spine `v0.7.6` は HTTP と WebSocket のサイズ、時間、接続数を制限します。ブローカーの転送方針は独立したプラットフォームが管理します。使用するバージョンと設定も確認してください。
+Spine `v0.8.0` は HTTP と WebSocket のサイズ、時間、接続数を制限します。ブローカーの転送方針は独立したプラットフォームが管理します。使用するバージョンと設定も確認してください。
+
+## React CSR / Spine Cloud
+
+ルートの `.env` の値はブラウザーに配信される場合があります。公開可能な値だけを置き、DB パスワード、秘密鍵、トークンはサーバー専用の設定に分けます。
+
+[React CSR と環境変数](/ja/learn/cli/frontend) / [Spine Cloud の認証とデプロイ](/ja/learn/cli/cloud)
 
 ## 設定の検証
 
@@ -130,7 +136,7 @@ HTTP: &boot.HTTPOptions{
 
 接続数の上限には、認証待ちの接続リクエストも含めます。上限を超えたリクエストはアップグレードせず、HTTP 503、`Retry-After`ヘッダー、`WEBSOCKET_CAPACITY_EXCEEDED`コードを含むJSONを返します。
 
-接続の認証は `BeforeUpgrade` で行います。以下を `AuthInterceptor` に実装し、`app.WebSocketUpgradeInterceptor(auth)` で登録します。メッセージフックは接続後に実行されます。
+`AuthInterceptor` を `app.Constructor` に登録し、`app.WebSocketUpgradeInterceptor((*AuthInterceptor)(nil))` で適用します。`BeforeUpgrade` で接続を認証します。
 
 ```go
 func (i *AuthInterceptor) BeforeUpgrade(
@@ -156,19 +162,19 @@ CORS プリフライトは `OPTIONS`、`Origin`、`Access-Control-Request-Method
 
 `MaxAge` は秒数のポインターです。nil はヘッダーを省略し、0 は明示的な 0 を送ります。`ExposeHeaders` は通常レスポンスで公開するヘッダーを指定し、`AllowOrigin` は静的リストで許可されない出所を追加で判定できます。認証情報の許可とワイルドカード出所は併用できません。
 
-組み込みの CORS インターセプターには `Constructor` メソッドがないため、`constructor.Custom` ファクトリーを `app.Constructor` に登録します。登録前に設定を検証し、ファクトリーでオブジェクトを生成します。適用時は `(*cors.CORSInterceptor)(nil)` でコンテナーから取得します。
+パッケージレベルで定義した `newCORS` を `constructor.Custom` で登録すると、CLI v0.4.7 の静的検査で認識できます。`cors.NewValidated` は設定が無効な場合にエラーを返します。
 
 ```go
-corsConfig := cors.Config{
-	AllowOrigins:     []string{"https://app.example.com"},
-	AllowCredentials: true,
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowCredentials: true,
+		AllowOrigins:     []string{"https://app.example.com"},
+	})
 }
-if err := cors.ValidateConfig(corsConfig); err != nil {
-	log.Fatal(err)
-}
-app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-	return cors.New(corsConfig)
-}))
+```
+
+```go
+app.Constructor(constructor.Custom(newCORS))
 app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 ```
 
@@ -176,7 +182,7 @@ Cookieの名前、値、パス、ドメイン、`SameSite`、`Priority`が無効
 
 ### CORS プリフライトの確認
 
-次の独立アプリを Spine `v0.7.6` と互換 Echo プラットフォームがある別の Go モジュールの `main.go` に保存して実行します。`Authorization` は許可ヘッダーに明示します。
+次の独立アプリを Spine `v0.8.0` と互換 Echo プラットフォームがある別の Go モジュールの `main.go` に保存して実行します。`Authorization` は許可ヘッダーに明示します。
 
 ```go
 package main
@@ -198,23 +204,21 @@ func (*Controller) Constructor() *Controller { return &Controller{} }
 func (*Controller) RegisterRoutes(r *api.Registry) {
 	r.GET("/resource", func() httpx.Response[string] { return httpx.Response[string]{Body: "ok"} })
 }
-func main() {
+func newCORS() (*cors.CORSInterceptor, error) {
 	maxAge := 60
-	corsConfig := cors.Config{
+	return cors.NewValidated(cors.Config{
 		AllowOrigins:     []string{"https://app.example.com"},
 		AllowMethods:     []string{"GET"},
 		AllowHeaders:     []string{"Authorization", "Content-Type"},
 		AllowCredentials: true,
 		MaxAge:           &maxAge,
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		log.Fatal(err)
-	}
+	})
+}
+
+func main() {
 	app := spine.New(echoplatform.Option())
 	app.Constructor(constructor.Controller(&Controller{}))
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 	if err := app.Run(boot.Options{Address: ":8080", HTTP: &boot.HTTPOptions{}}); err != nil {
 		log.Fatal(err)

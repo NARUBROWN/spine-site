@@ -4,7 +4,7 @@
 
 ## 시작 전 준비
 
-[CLI 설치](/ko/learn/getting-started/installation)에서 정식 Spine CLI를 설치하세요. 이 예제는 CLI `v0.4.6`과 코어 `v0.7.6`으로 확인했습니다.
+[CLI 설치](/ko/learn/getting-started/installation)에서 정식 Spine CLI를 설치하세요. 이 예제는 CLI `v0.4.7`과 코어 `v0.8.0`으로 확인했습니다.
 
 메시지 전달을 확인하려면 `localhost:9092`의 Kafka 브로커와 `order.created` 토픽이 필요합니다. 이 예제는 격리된 로컬 환경의 평문 연결을 사용합니다. 재고 소비자는 이벤트를 로그로 남기며, 실제 재고 수량은 변경하지 않습니다.
 
@@ -100,7 +100,7 @@ type OrderCreated struct {
 
 `order-app/src/controller/order_controller.go`를 새로 만들고 `order-app/internal/application/application.go`를 아래 코드로 교체합니다. 루트의 `main.go`와 `spine.toml`은 그대로 사용합니다.
 
-앱이 주입한 `publish.Publisher`의 `Event`는 즉시 전송하고 모든 발행 결과를 기다립니다. 반환 오류를 처리하세요. 이후 응답이 실패해도 이미 전송한 이벤트는 취소되지 않습니다.
+앱이 주입한 `publish.Publisher`의 `Event`는 즉시 전송하고 선택된 어댑터의 발행 결과를 기다립니다. 반환 오류를 처리하세요. 이후 응답이 실패해도 이미 전송한 이벤트는 취소되지 않습니다.
 
 ```go
 // order-app/src/controller/order_controller.go
@@ -347,3 +347,7 @@ DB 커밋과 브로커 발행은 하나의 원자적 작업이 아닙니다. DB 
 ## 다음 단계
 
 [보안 설정](/ko/reference/security-configuration)에서 Kafka 연결 설정을 확인하세요. 실제 재고 저장소를 연결할 때는 이벤트 ID를 영속적으로 기록하고 재고 변경과 함께 커밋하도록 구성하세요.
+
+---
+
+[CLI v0.4.6에서 v0.4.7로](/ko/learn/cli/migration#destinations)

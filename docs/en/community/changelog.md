@@ -1,10 +1,24 @@
 # Release notes
 
-For current API usage, see the [0.7.6 migration guide](/en/learn/migration/v0.7.6). Publication details and past release records below refer to their individual tags.
+For current API usage, see the [0.8.0 migration guide](/en/learn/migration/v0.8.0). Publication details and past release records below refer to their individual tags.
 
 See the [version catalog](/en/community/versions) for the latest tags and next target versions.
 
 See [Release channels and installation](/en/community/release-channels) to choose Preview, RC, or stable and understand the publication process.
+
+## Spine v0.8.0 / CLI v0.4.7
+
+`v0.8.0` requires registration through `app.Constructor` for every global and route interceptor, including HTTP, WebSocket frames and upgrades. At the point of use, both `&Auth{}` and `(*Auth)(nil)` identify a type. The container supplies the registered instance and ignores marker fields. Pass configuration through the constructor.
+
+Use `spine.WithEventPublishDestinations` to map destinations to an adapter or `publish.WithAdapters` to select adapters for one call. An unmatched destination returns `publish.ErrDestinationUnrouted`. An unknown adapter name returns `publish.ErrUnknownAdapter`.
+
+Pass a `*slog.Logger` to `spine.WithLogger`. HTTP panics and unhandled 5xx errors produce `ERROR` records. Shutdown now divides the deadline across phases. Test shutdown with requests and messages in flight.
+
+CLI v0.4.7 scans mounted project roots and recognizes net/http `WithMiddleware`. Formatting in `check` and `verify` skips hidden directories, nested modules and files excluded from the current build. Temporary builds for `update --dry-run` omit VCS stamping.
+
+[Migrate from Spine v0.7.6 to v0.8.0](/en/learn/migration/v0.8.0) / [CLI v0.4.7](/en/learn/cli/migration)
+
+[Core v0.8.0](https://github.com/NARUBROWN/spine/releases/tag/v0.8.0) / [CLI v0.4.7](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.7)
 
 ## Spine v0.7.6 / CLI v0.4.6
 
@@ -15,6 +29,12 @@ The injected `publish.Publisher` sends immediately. Its `Event` method waits for
 With CLI v0.4.6, new apps follow the installed CLI tag. Stable defaults to `main`, RC to `rc` and Preview to `preview`. Override the default with `--channel`.
 
 [Migrate to 0.7.6](/en/learn/migration/v0.7.6)
+
+CLI v0.4.5 shipped as Preview only. Stable v0.4.6 adds Cloud sign-in and deployment, root `.env` sharing for React, fasthttp Preview support, OpenAPI `--prepare` and WebSocket registration diagnostics. CI and release tooling moved to Go.
+
+[CLI v0.4.7](/en/learn/cli/migration) / [Sign in and deploy to Spine Cloud](/en/learn/cli/cloud) / [React CSR and environment variables](/en/learn/cli/frontend) / [Export API specifications](/en/learn/cli/export)
+
+[CLI v0.4.6](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.6) / [v0.4.4 → v0.4.6](https://github.com/NARUBROWN/spine-cli/compare/v0.4.4...v0.4.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

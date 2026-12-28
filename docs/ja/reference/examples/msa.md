@@ -4,7 +4,7 @@
 
 ## 事前準備
 
-[インストール手順](/ja/learn/getting-started/installation)に沿って正式版の Spine CLI を導入します。この例では CLI `v0.4.6` とコア `v0.7.6` を使います。
+[インストール手順](/ja/learn/getting-started/installation)に沿って正式版の Spine CLI を導入します。この例では CLI `v0.4.7` とコア `v0.8.0` を使います。
 
 メッセージの配信を確認するには、`localhost:9092` の Kafka ブローカーと `order.created` トピックが必要です。この例では、隔離されたローカル環境の平文接続を使用します。在庫コンシューマーはイベントをログに記録し、実際の在庫数は変更しません。
 
@@ -100,7 +100,7 @@ type OrderCreated struct {
 
 `order-app/src/controller/order_controller.go` を新規作成し、`order-app/internal/application/application.go` を以下のコードに置き換えます。ルートの `main.go` と `spine.toml` はそのまま使用します。
 
-アプリが注入する `publish.Publisher` の `Event` はすぐに送信し、全発行先の結果を待ちます。戻り値のエラーを処理してください。後で応答に失敗しても送信済みのイベントは取り消せません。
+アプリが注入する `publish.Publisher` の `Event` はすぐに送信し、選択した発行先の結果を待ちます。戻り値のエラーを処理してください。後で応答に失敗しても送信済みのイベントは取り消せません。
 
 ```go
 // order-app/src/controller/order_controller.go
@@ -347,3 +347,7 @@ DB コミットとブローカーへの発行は、単一のアトミックな�
 ## 次のステップ
 
 [セキュリティ設定](/ja/reference/security-configuration)で Kafka の接続設定を確認してください。実際の在庫リポジトリを接続する際は、イベント ID を永続的に記録し、在庫変更と一緒にコミットするよう構成してください。
+
+---
+
+[CLI v0.4.6 から v0.4.7 へ](/ja/learn/cli/migration#destinations)

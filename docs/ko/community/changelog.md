@@ -1,10 +1,24 @@
 # 릴리스 노트
 
-현재 API 사용법은 [0.7.6 전환 안내](/ko/learn/migration/v0.7.6)에서 확인하세요. 아래 발행 정보와 과거 릴리스 기록은 각 태그 기준입니다.
+현재 API 사용법은 [0.8.0 전환 안내](/ko/learn/migration/v0.8.0)에서 확인하세요. 아래 발행 정보와 과거 릴리스 기록은 각 태그 기준입니다.
 
 [저장소별 버전 현황](/ko/community/versions)에서 최신 태그와 다음 목표 버전을 확인하세요.
 
 Preview, RC, 정식 채널의 선택과 발행 절차는 [릴리스 채널과 설치](/ko/community/release-channels)에서 확인하세요.
+
+## Spine v0.8.0 / CLI v0.4.7
+
+v0.8.0부터 HTTP, WebSocket 프레임과 업그레이드 인터셉터는 전역과 라우트 모두 `app.Constructor`에 등록해야 합니다. 적용할 때 `&Auth{}`와 `(*Auth)(nil)`은 모두 타입만 지정합니다. 컨테이너가 등록된 인스턴스를 주입하므로 설정값은 생성자에서 받으세요.
+
+`spine.WithEventPublishDestinations`로 어댑터별 목적지를 지정합니다. 특정 호출에만 어댑터를 지정하려면 `publish.WithAdapters`를 사용하세요. 목적지에 맞는 발행자가 없으면 `publish.ErrDestinationUnrouted`, 지정한 어댑터가 없으면 `publish.ErrUnknownAdapter`가 반환됩니다.
+
+`spine.WithLogger`에 `*slog.Logger`를 전달할 수 있습니다. HTTP 패닉과 처리되지 않은 5xx 오류는 `ERROR`로 기록됩니다. 종료 시간은 단계별로 배분되므로 HTTP 요청과 메시지가 처리되는 중에 종료를 시험하세요.
+
+CLI v0.4.7은 마운트 루트에서 소스를 찾고 net/http의 `WithMiddleware`를 인식합니다. `check`와 `verify`의 서식 검사는 숨김 폴더, 중첩 모듈과 현재 빌드에서 제외된 파일을 건너뜁니다. `update --dry-run`은 임시 빌드에서 상위 Git 저장소의 상태를 기록하지 않습니다.
+
+[Spine v0.7.6에서 v0.8.0으로 전환하기](/ko/learn/migration/v0.8.0) / [CLI v0.4.7](/ko/learn/cli/migration)
+
+[Core v0.8.0](https://github.com/NARUBROWN/spine/releases/tag/v0.8.0) / [CLI v0.4.7](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.7)
 
 ## Spine v0.7.6 / CLI v0.4.6
 
@@ -15,6 +29,12 @@ HTTP는 요청마다 `spinectx.Ctx`를 제공합니다. WebSocket은 프레임�
 CLI v0.4.6에서 새 앱의 기본 의존성 채널은 설치한 CLI 태그를 따릅니다. 정식은 `main`, RC는 `rc`, Preview는 `preview`입니다. `--channel`로 직접 선택할 수 있습니다.
 
 [0.7.6으로 전환하기](/ko/learn/migration/v0.7.6)
+
+CLI v0.4.5는 Preview만 발행됐습니다. 정식 v0.4.6에는 Cloud 인증과 배포, React 루트 `.env` 공유, fasthttp Preview 지원, OpenAPI `--prepare`와 WebSocket 등록 진단이 포함됩니다. CI와 릴리스 도구는 Go로 이전했습니다.
+
+[CLI v0.4.4에서 v0.4.6으로](/ko/learn/cli/migration) / [Spine Cloud 인증과 배포](/ko/learn/cli/cloud) / [React CSR과 환경 변수](/ko/learn/cli/frontend) / [API 명세 내보내기](/ko/learn/cli/export)
+
+[CLI v0.4.6](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.6) / [v0.4.4 → v0.4.6](https://github.com/NARUBROWN/spine-cli/compare/v0.4.4...v0.4.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

@@ -8,7 +8,7 @@ Use Go 1.26 or later and an empty directory. Assemble the app in BuildApplicatio
 
 ```sh
 go mod init example.com/spine-tutorial
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1
 ```
 
 ## Input sources and names
@@ -142,3 +142,7 @@ Binding failures return 400 before the handler; ordinary errors return a sanitiz
 ## Next steps
 
 [DI](/en/learn/tutorial/3-dependency-injection) / [OpenAPI](/en/reference/api/openapi)
+
+---
+
+[Generate code and register routes](/en/learn/cli/generate) / [Check and troubleshoot a project](/en/learn/cli/checks)

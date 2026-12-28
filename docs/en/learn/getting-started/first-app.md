@@ -1,8 +1,8 @@
 # Installation and first app
 
-Create an HTTP app with Spine CLI `v0.4.6` and core `v0.7.6`. See [release channels](/en/community/release-channels) for CLI installation and app dependency channels.
+Create an HTTP app with Spine CLI `v0.4.7` and core `v0.8.0`. See [release channels](/en/community/release-channels) for CLI installation and app dependency channels.
 
-With CLI v0.4.6, new apps follow the installed CLI tag. Stable defaults to `main`, RC to `rc` and Preview to `preview`. Override the default with `--channel`.
+With CLI v0.4.7, new apps follow the installed CLI tag. Stable defaults to `main`, RC to `rc` and Preview to `preview`. Override the default with `--channel`.
 
 ## Requirements
 
@@ -21,7 +21,7 @@ go install github.com/NARUBROWN/spine-cli/cmd/spine@latest
 spine version
 ```
 
-Run `spine version` to check the installed version. To reproduce this CLI version, use `@v0.4.6` in the install command. `spine update` updates app dependencies.
+Run `spine version` to check the installed version. To reproduce this CLI version, use `@v0.4.7` in the install command. `spine update` updates app dependencies.
 
 ## Create a project
 
@@ -33,7 +33,7 @@ spine doctor
 spine inspect
 ```
 
-The CLI recipe selects compatible versions. Verify the core 0.7.6 API and platform cohort in go.mod. The default layout is layered-v1. --validator playground assembles validation in BuildApplication; the default validator none does not enable tag validation. Generation does not start app resources or listeners.
+The CLI recipe selects compatible versions. Verify the core 0.8.0 API and platform cohort in go.mod. The default layout is layered-v1. --validator playground assembles validation in BuildApplication; the default validator none does not enable tag validation. Generation does not start app resources or listeners.
 
 ```text
 my-app/
@@ -71,3 +71,7 @@ spine contract check
 ## Next steps
 
 [Project structure](/en/learn/tutorial/1-project-structure) / [Controllers](/en/learn/tutorial/2-controller) / [Platforms](/en/learn/getting-started/platforms)
+
+---
+
+[Generate code and register routes](/en/learn/cli/generate) / [Check and troubleshoot a project](/en/learn/cli/checks)

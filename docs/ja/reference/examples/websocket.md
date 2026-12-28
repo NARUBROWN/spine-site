@@ -6,7 +6,7 @@
 
 ```sh
 go mod init example.com/spine-websocket
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
 ```
 
 Go 1.26 以降で次のコードを `main.go` に保存します。`r.WS` のコールバックはフレームごとに `input.Message[T].Value` を読み、注入された `ws.Sender` で指定した接続に返信します。
@@ -114,3 +114,7 @@ socket.onopen = () => socket.send(JSON.stringify({ message: 'hello' }))
 ## 参照
 
 [インターセプター](/ja/reference/api/interceptor) / [セキュリティ設定](/ja/reference/security-configuration)
+
+---
+
+[プロジェクトの検査と問題解決](/ja/learn/cli/checks)

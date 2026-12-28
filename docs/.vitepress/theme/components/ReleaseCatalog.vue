@@ -28,7 +28,7 @@ const date = (value: string) => value.slice(0, 10)
         <h3><a :href="repo.tags_url">{{ repo.name }}</a></h3>
         <dl>
           <div><dt>{{ copy[channel] }}</dt><dd><a v-if="repo.versions[0]" :href="repo.versions[0].tag_url">{{ repo.versions[0].version }}</a><span v-else>{{ copy.unpublished }}</span></dd></div>
-          <div><dt>{{ copy.target }}</dt><dd><a :href="repo.policy_url">{{ repo.target_version }}</a></dd></div>
+          <div v-if="repo.policy_url && repo.target_version"><dt>{{ copy.target }}</dt><dd><a :href="repo.policy_url">{{ repo.target_version }}</a></dd></div>
         </dl>
         <p v-if="repo.versions[0]" class="catalog-state">
           {{ repo.versions[0].notes_url ? copy.releasePublished : copy.tagPublished }}<template v-if="repo.versions[0].published_at">, <time :datetime="repo.versions[0].published_at">{{ date(repo.versions[0].published_at) }}</time></template>

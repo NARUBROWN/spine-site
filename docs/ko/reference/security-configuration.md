@@ -1,6 +1,12 @@
 # 보안 설정
 
-Spine `v0.7.6`은 HTTP와 WebSocket의 크기, 시간과 연결 수를 제한합니다. 브로커 전송 정책은 독립 플랫폼이 관리합니다. 사용하는 플랫폼 버전과 설정을 함께 확인하세요.
+Spine `v0.8.0`은 HTTP와 WebSocket의 크기, 시간과 연결 수를 제한합니다. 브로커 전송 정책은 독립 플랫폼이 관리합니다. 사용하는 플랫폼 버전과 설정을 함께 확인하세요.
+
+## React CSR / Spine Cloud
+
+루트 `.env`에 선언한 값은 브라우저 번들에 포함될 수 있습니다. 공개 가능한 값만 두세요. DB 암호, 비밀 키, 토큰은 서버 전용 설정으로 분리하세요.
+
+[React CSR과 환경 변수](/ko/learn/cli/frontend) / [Spine Cloud 인증과 배포](/ko/learn/cli/cloud)
 
 ## 설정 검증
 
@@ -130,7 +136,7 @@ HTTP: &boot.HTTPOptions{
 
 연결 상한에는 인증을 기다리는 연결 요청도 포함합니다. 초과 요청은 업그레이드하지 않고 HTTP 503과 `Retry-After` 헤더, `WEBSOCKET_CAPACITY_EXCEEDED` 코드가 있는 JSON을 반환합니다.
 
-연결 인증은 업그레이드 전에 `BeforeUpgrade`에서 수행합니다. 아래 메서드를 `AuthInterceptor`에 구현하고 `app.WebSocketUpgradeInterceptor(auth)`로 등록하세요. 메시지 훅은 연결 후에 실행됩니다.
+`AuthInterceptor`를 먼저 `app.Constructor`에 등록합니다. `app.WebSocketUpgradeInterceptor((*AuthInterceptor)(nil))`로 적용하고 `BeforeUpgrade`에서 연결을 인증합니다.
 
 ```go
 func (i *AuthInterceptor) BeforeUpgrade(
@@ -156,19 +162,19 @@ CORS 사전 요청은 `OPTIONS`, `Origin`, `Access-Control-Request-Method`가 �
 
 `MaxAge`는 초 단위 포인터입니다. nil이면 헤더를 생략하고 0이면 명시적 0을 보냅니다. `ExposeHeaders`는 일반 응답의 노출 헤더를 지정하며 `AllowOrigin`은 정적 목록에서 허용하지 않은 출처를 추가로 판단할 수 있습니다. 자격 증명을 허용할 때는 와일드카드 출처를 사용할 수 없습니다.
 
-내장 CORS 인터셉터는 `Constructor` 메서드가 없으므로 `constructor.Custom` 팩토리를 `app.Constructor`에 등록합니다. 설정은 등록 전에 검증하고, 팩토리가 객체를 생성하도록 합니다. 적용할 때는 `(*cors.CORSInterceptor)(nil)`로 컨테이너에서 조회합니다.
+CORS는 이름이 있는 팩터리 `newCORS`를 `constructor.Custom`으로 등록합니다. `cors.NewValidated`는 설정이 잘못되면 오류를 반환합니다. CLI v0.4.7의 정적 검사가 팩터리를 찾을 수 있도록 함수는 패키지 수준에 선언하세요.
 
 ```go
-corsConfig := cors.Config{
-	AllowOrigins:     []string{"https://app.example.com"},
-	AllowCredentials: true,
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowCredentials: true,
+		AllowOrigins:     []string{"https://app.example.com"},
+	})
 }
-if err := cors.ValidateConfig(corsConfig); err != nil {
-	log.Fatal(err)
-}
-app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-	return cors.New(corsConfig)
-}))
+```
+
+```go
+app.Constructor(constructor.Custom(newCORS))
 app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 ```
 
@@ -176,7 +182,7 @@ app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 ### CORS 사전 요청 확인
 
-다음 독립 앱을 Spine `v0.7.6`과 호환 Echo 플랫폼이 있는 별도 Go 모듈의 `main.go`로 저장하고 실행하세요. `Authorization`은 허용 헤더에 명시합니다.
+다음 독립 앱을 Spine `v0.8.0`과 호환 Echo 플랫폼이 있는 별도 Go 모듈의 `main.go`로 저장하고 실행하세요. `Authorization`은 허용 헤더에 명시합니다.
 
 ```go
 package main
@@ -198,23 +204,21 @@ func (*Controller) Constructor() *Controller { return &Controller{} }
 func (*Controller) RegisterRoutes(r *api.Registry) {
 	r.GET("/resource", func() httpx.Response[string] { return httpx.Response[string]{Body: "ok"} })
 }
-func main() {
+func newCORS() (*cors.CORSInterceptor, error) {
 	maxAge := 60
-	corsConfig := cors.Config{
+	return cors.NewValidated(cors.Config{
 		AllowOrigins:     []string{"https://app.example.com"},
 		AllowMethods:     []string{"GET"},
 		AllowHeaders:     []string{"Authorization", "Content-Type"},
 		AllowCredentials: true,
 		MaxAge:           &maxAge,
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		log.Fatal(err)
-	}
+	})
+}
+
+func main() {
 	app := spine.New(echoplatform.Option())
 	app.Constructor(constructor.Controller(&Controller{}))
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 	if err := app.Run(boot.Options{Address: ":8080", HTTP: &boot.HTTPOptions{}}); err != nil {
 		log.Fatal(err)

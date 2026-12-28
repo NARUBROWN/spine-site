@@ -1,10 +1,12 @@
 # 플랫폼과 DTO 검증 선택
 
-Spine `v0.7.6`은 HTTP, WebSocket, 이벤트와 DTO 검증의 공개 계약을 코어에 두고 구현을 독립 모듈로 선택합니다. 필요한 구현만 앱에 연결할 수 있습니다.
+Spine `v0.8.0`은 HTTP, WebSocket, 이벤트와 DTO 검증의 공개 계약을 코어에 두고 구현을 독립 모듈로 선택합니다. 필요한 구현만 앱에 연결할 수 있습니다.
+
+[fasthttp (Preview)](/ko/learn/cli/projects#fasthttp) / [PUBLISH_DESTINATIONS](/ko/learn/cli/migration#destinations)
 
 ## CLI로 선택하기
 
-[CLI 설치](/ko/learn/getting-started/installation)에서 정식 Spine CLI를 설치하세요. 이 예제는 CLI `v0.4.6`과 코어 `v0.7.6`으로 확인했습니다.
+[CLI 설치](/ko/learn/getting-started/installation)에서 정식 Spine CLI를 설치하세요. 이 예제는 CLI `v0.4.7`과 코어 `v0.8.0`으로 확인했습니다.
 
 ```sh
 spine new http-app --module example.com/http-app --channel main --platform nethttp --no-interactive
@@ -71,6 +73,10 @@ spine verify
 
 주문 앱에는 `config.Publish = true`, `config.Consume = false`를 설정합니다. 재고 워커는 두 값을 반대로 설정합니다. Kafka v0.2.0에서는 `Event`의 두 번째 인자가 논리 토픽입니다.
 
-앱이 주입한 `publish.Publisher`의 `Event`는 즉시 전송하고 모든 발행 결과를 기다립니다. 반환 오류를 처리하세요. 이후 응답이 실패해도 이미 전송한 이벤트는 취소되지 않습니다.
+앱이 주입한 `publish.Publisher`의 `Event`는 즉시 전송하고 선택된 어댑터의 발행 결과를 기다립니다. 반환 오류를 처리하세요. 이후 응답이 실패해도 이미 전송한 이벤트는 취소되지 않습니다.
 
 [Kafka](/ko/reference/examples/msa) / [WebSocket](/ko/reference/examples/websocket) / [BeforeUpgrade](/ko/reference/security-configuration) / [DI](/ko/learn/tutorial/5-database)
+
+---
+
+[프로젝트 생성과 업데이트](/ko/learn/cli/projects) / [React CSR과 환경 변수](/ko/learn/cli/frontend) / [CLI v0.4.6에서 v0.4.7로](/ko/learn/cli/migration)

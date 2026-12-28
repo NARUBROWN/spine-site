@@ -1,10 +1,12 @@
 # 选择平台和 DTO 验证
 
-Spine `v0.7.6` 将 HTTP、WebSocket、事件和 DTO 验证的公开契约保留在核心中，并将实现作为独立模块选择。应用只需连接所需实现。
+Spine `v0.8.0` 将 HTTP、WebSocket、事件和 DTO 验证的公开契约保留在核心中，并将实现作为独立模块选择。应用只需连接所需实现。
+
+[fasthttp (Preview)](/zh-Hans/learn/cli/projects#fasthttp) / [PUBLISH_DESTINATIONS](/zh-Hans/learn/cli/migration#destinations)
 
 ## 使用 CLI 选择
 
-按[安装指南](/zh-Hans/learn/getting-started/installation)安装正式版 Spine CLI。本示例使用 CLI `v0.4.6` 和核心 `v0.7.6`。
+按[安装指南](/zh-Hans/learn/getting-started/installation)安装正式版 Spine CLI。本示例使用 CLI `v0.4.7` 和核心 `v0.8.0`。
 
 ```sh
 spine new http-app --module example.com/http-app --channel main --platform nethttp --no-interactive
@@ -71,6 +73,10 @@ spine verify
 
 订单端设置 `config.Publish = true` 和 `config.Consume = false`，库存端反向设置。Kafka v0.2.0 使用 `Event` 的第二个参数作为逻辑主题。
 
-应用注入的 `publish.Publisher` 的 `Event` 会立即发送并等待所有发布端返回结果。请处理返回的错误。后续响应失败也无法撤销已发送的事件。
+应用注入的 `publish.Publisher` 的 `Event` 会立即发送并等待所选发布端返回结果。请处理返回的错误。后续响应失败也无法撤销已发送的事件。
 
 [Kafka](/zh-Hans/reference/examples/msa) / [WebSocket](/zh-Hans/reference/examples/websocket) / [BeforeUpgrade](/zh-Hans/reference/security-configuration) / [DI](/zh-Hans/learn/tutorial/5-database)
+
+---
+
+[创建与更新项目](/zh-Hans/learn/cli/projects) / [React CSR 与环境变量](/zh-Hans/learn/cli/frontend) / [从 CLI v0.4.6 升级到 v0.4.7](/zh-Hans/learn/cli/migration)

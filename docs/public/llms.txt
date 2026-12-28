@@ -1,8 +1,8 @@
-# Spine 0.7.6 API guide
+# Spine 0.8.0 API guide
 
 > Assemble once in BuildApplication, declare input sources, use public context views, and verify real behavior.
 
-This guide targets Spine core v0.7.6 and CLI v0.4.6. Check /en/community/versions for published tags and compatible platform versions. New projects default to main, rc or preview according to the installed CLI tag. Override with --channel. Updates preserve the project channel in spine.toml. Use Go 1.26 or later for the examples, and honor the selected modules' go directives. Preserve source, go.mod and go.sum.
+This guide targets Spine core v0.8.0 and CLI v0.4.7. Check /en/community/versions for published tags and compatible platform versions. New projects default to main, rc or preview according to the installed CLI tag. Override with --channel. Updates preserve the project channel in spine.toml. Use Go 1.26 or later for the examples, and honor the selected modules' go directives. Preserve source, go.mod and go.sum.
 
 ## Create and verify
 
@@ -66,7 +66,11 @@ Register r.WS in RegisterRoutes. Accept ws.ConnectionID and input.Message[T], re
 
 Inject publish.Publisher. Call publisher.Event(ctx, "order.created", publish.Fields{"order_id": id}) and handle its error immediately. Sending is synchronous. A later HTTP error cannot undo delivery. A disabled publisher returns publish.ErrUnavailable. Do not register custom constructors for publish.Publisher or ws.Sender. Consumers receive a plain message DTO and spinectx.EventCtx. The runtime owns ACK/NACK.
 
-Migration guide: /en/learn/migration/v0.7.6
+All HTTP, WebSocket frame and upgrade interceptors must be registered through app.Constructor, including CORS. Both &Auth{} and (*Auth)(nil) identify a type at the point of use. Supply configuration through the constructor. Validate or Prepare reports INTERCEPTOR_UNREGISTERED or INTERCEPTOR_DEPENDENCIES_INVALID for missing registration or dependencies.
+
+Map event destinations with spine.WithEventPublishDestinations and select adapters per call with publish.WithAdapters. Pass a *slog.Logger to spine.WithLogger for structured logging.
+
+Migration guide: /en/learn/migration/v0.8.0
 
 ## Deprecated compatibility
 
@@ -76,7 +80,7 @@ If your app uses the retracted Go module version v0.7.1, see /en/learn/migration
 
 ## Complete DI example
 
-Install the documented 0.7.6-compatible core and Echo versions, save as main.go and request /greeting.
+Install the documented 0.8.0-compatible core and Echo versions, save as main.go and request /greeting.
 
 ```go
 package main
@@ -127,6 +131,28 @@ func main() {
 	}
 }
 ```
+
+## CLI v0.4.7
+
+Use spine schema --json for commands and effects, spine capabilities --json for stability and spine context --json for project context. Review result.diff and result.changes from a generator with --dry-run --json before applying with --if-match and the same result.base_hash. Follow with spine contract check and spine verify.
+
+On layered-v1, spine g resource creates role types and registration. Implement the handler before spine g route. Registry generation rejects CONNECT and TRACE. Inspect the selected core, including local replace directives. Use spine contract probe --json for partial runtime comparison. When registration_parity_complete is false, test unobserved_websockets with real messages.
+
+For Registry routes use spine contract export --format openapi --source runtime --prepare --output runtime.json. This runs constructors and may initialize external resources. Static export skips app execution. AsyncAPI supports static export only.
+
+The experimental fasthttp adapter requires Go 1.26 or later and a published compatible channel such as --channel preview. It cannot serve WebSocket upgrades or integrated frontend assets. Generate PUBLISH_DESTINATIONS settings only for adapters exposing PublishDestinations. Stable Kafka v0.2.0 uses Publish and Consume flags.
+
+React CSR exposes project root .env values through import.meta.env. Keep secrets in server-only configuration. Matching process variables override declared keys. Rebuild after changes. Experimental Spine Cloud uses spine cloud auth login, status and logout. spine deploy uploads a static Linux ARM64 executable up to 32 MiB including embedded assets. Check the intended account and target before deployment.
+
+- /en/learn/cli/projects
+- /en/learn/cli/generate
+- /en/learn/cli/build
+- /en/learn/cli/checks
+- /en/learn/cli/export
+- /en/learn/cli/frontend
+- /en/learn/cli/cloud
+- /en/learn/cli/agents
+- /en/learn/cli/migration
 
 ## Reading order
 

@@ -4,7 +4,7 @@
 
 ## プロジェクト作成
 
-Spine CLI `v0.4.6` でアプリを作ります。生成された `go.mod` でコアとプラットフォームのバージョンを確認してください。
+Spine CLI `v0.4.7` でアプリを作ります。生成された `go.mod` でコアとプラットフォームのバージョンを確認してください。
 
 ```sh
 spine new my-app --module example.com/my-app --channel main --validator playground --no-interactive
@@ -102,7 +102,7 @@ spine generate resource user
 spine --help
 ```
 
-既定の layered-v1 の resource は検索の骨組みを作ります。完全な CRUD、DB、業務規則は自分で実装します。生成した役割登録を重複させず、RegisterRoutes と Constructor の役割を確認します。レイアウト別の対応生成器は spine --help で確認できます。
+`resource` は domain、repository、service、controller と DI 登録を生成します。`RegisterRoutes` は空です。ハンドラー、経路、DB 処理を追加します。
 
 ## 検証と実行
 
@@ -119,3 +119,7 @@ curl http://localhost:8080/health
 ## 次のステップ
 
 [コントローラー](/ja/learn/tutorial/2-controller) / [DI](/ja/learn/tutorial/3-dependency-injection) / [インターセプター](/ja/learn/tutorial/4-interceptor)
+
+---
+
+[コード生成とルート登録](/ja/learn/cli/generate) / [AI エージェントと自動化](/ja/learn/cli/agents)

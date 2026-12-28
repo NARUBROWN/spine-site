@@ -1,6 +1,6 @@
 # 运行时 OpenAPI
 
-Spine `v0.7.6` 根据已注册的 HTTP 路由、处理器类型与 validator 描述契约生成 OpenAPI 3.1.2 JSON，也可选择提供内置 Swagger UI 和 ReDoc。
+Spine `v0.8.0` 根据已注册的 HTTP 路由、处理器类型与 validator 描述契约生成 OpenAPI 3.1.2 JSON，也可选择提供内置 Swagger UI 和 ReDoc。
 
 ## 启用与启动选项 {#options}
 
@@ -112,7 +112,7 @@ func ExportPreparedOpenAPI(prepared spine.PreparedApplication, options boot.Open
 通过 `boot.Options.HTTP.OpenAPI.UI` 选择界面。设置 `Enabled: true` 并注册 UI，仅提供 JSON 时省略 `UI`。以下示例固定正式版 Echo，请保存 `go.mod` 和 `go.sum` 以便复现。
 
 ```bash
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 ```
 
 以下是注册所选 UI 的独立应用 `main.go`。在现有应用中，将 import 和 `OpenAPI.UI` 配置添加到当前 composition。
@@ -214,3 +214,7 @@ type OpenAPIUI func(documentPath string) ([]OpenAPIResource, error)
 ## JSON Schema `if` / `then`
 
 验证器提供条件必填规则时，请求模式会包含 `if` 和 `then`。例如，仅在刷卡付款时要求卡号。运行时由验证器执行规则。
+
+---
+
+[导出 API 规范](/zh-Hans/learn/cli/export)

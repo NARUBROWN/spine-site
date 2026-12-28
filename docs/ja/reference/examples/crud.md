@@ -4,7 +4,7 @@
 
 ## 事前準備
 
-[インストール手順](/ja/learn/getting-started/installation)に沿って正式版の Spine CLI を導入します。この例では CLI `v0.4.6` とコア `v0.7.6` を使います。
+[インストール手順](/ja/learn/getting-started/installation)に沿って正式版の Spine CLI を導入します。この例では CLI `v0.4.7` とコア `v0.8.0` を使います。
 
 保存したユーザーは、サーバープロセスを終了すると失われます。
 
@@ -425,7 +425,7 @@ func toHTTPError(err error) error {
 
 `internal/application/application.go` 全体を次のコードに置き換えます。リポジトリ、サービス、コントローラーのコンストラクタを登録し、5 つのルートを接続します。生成されたルートの `main.go` は、`BuildApplication`、`Validate`、`Run` を順に実行します。
 
-組み込みの CORS インターセプターには `Constructor` メソッドがないため、`constructor.Custom` ファクトリーを `app.Constructor` に登録します。登録前に設定を検証し、ファクトリーでオブジェクトを生成します。適用時は `(*cors.CORSInterceptor)(nil)` でコンテナーから取得します。
+パッケージレベルで定義した `newCORS` を `constructor.Custom` で登録すると、CLI v0.4.7 の静的検査で認識できます。`cors.NewValidated` は設定が無効な場合にエラーを返します。
 
 ```go
 // internal/application/application.go
@@ -446,6 +446,14 @@ import (
 	"github.com/NARUBROWN/spine/pkg/constructor"
 )
 
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowOrigins: []string{"*"},
+		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders: []string{"Content-Type"},
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	engine, err := playground.New()
 	if err != nil {
@@ -458,17 +466,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 		constructor.Controller(&controller.UserController{}),
 	)
 
-	corsConfig := cors.Config{
-		AllowOrigins: []string{"*"},
-		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders: []string{"Content-Type"},
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		return nil, boot.Options{}, err
-	}
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 	return app, boot.Options{

@@ -4,7 +4,7 @@
 
 ## 開始前的準備
 
-依照[安裝指南](/zh-Hant/learn/getting-started/installation)安裝正式版 Spine CLI。本範例使用 CLI `v0.4.6` 和核心 `v0.7.6`。
+依照[安裝指南](/zh-Hant/learn/getting-started/installation)安裝正式版 Spine CLI。本範例使用 CLI `v0.4.7` 和核心 `v0.8.0`。
 
 若要確認訊息傳遞，需要在 `localhost:9092` 執行的 Kafka broker，以及 `order.created` 主題。此範例使用隔離本機環境中的明文連線。庫存消費者會將事件寫入日誌，不會實際變更庫存數量。
 
@@ -100,7 +100,7 @@ type OrderCreated struct {
 
 建立 `order-app/src/controller/order_controller.go`，並以下列程式碼取代 `order-app/internal/application/application.go`。根目錄的 `main.go` 和 `spine.toml` 繼續沿用。
 
-應用程式注入的 `publish.Publisher` 的 `Event` 會立即傳送並等待所有發布端回報結果。請處理回傳的錯誤。後續回應失敗也無法撤銷已傳送的事件。
+應用程式注入的 `publish.Publisher` 的 `Event` 會立即傳送並等待所選發布端回報結果。請處理回傳的錯誤。後續回應失敗也無法撤銷已傳送的事件。
 
 ```go
 // order-app/src/controller/order_controller.go
@@ -347,3 +347,7 @@ DB 提交和 broker 發布並非單一原子操作。若需要一致地處理 DB
 ## 下一步
 
 請在[安全設定](/zh-Hant/reference/security-configuration)中確認 Kafka 連線設定。連接實際庫存儲存庫時，請持久記錄事件 ID，並將其與庫存變更一併提交。
+
+---
+
+[從 CLI v0.4.6 升級至 v0.4.7](/zh-Hant/learn/cli/migration#destinations)

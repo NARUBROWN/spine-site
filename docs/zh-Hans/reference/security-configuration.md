@@ -1,6 +1,12 @@
 # 安全配置
 
-Spine `v0.7.6` 限制 HTTP 和 WebSocket 的大小、时间与连接数。独立平台负责消息代理传输策略，也请检查所选平台版本和配置。
+Spine `v0.8.0` 限制 HTTP 和 WebSocket 的大小、时间与连接数。独立平台负责消息代理传输策略，也请检查所选平台版本和配置。
+
+## React CSR / Spine Cloud
+
+根目录 `.env` 中的值可能进入浏览器包。只放可公开的值。数据库密码、私钥和令牌应保存在服务器专用配置中。
+
+[React CSR 与环境变量](/zh-Hans/learn/cli/frontend) / [Spine Cloud 认证与部署](/zh-Hans/learn/cli/cloud)
 
 ## 配置验证
 
@@ -130,7 +136,7 @@ HTTP: &boot.HTTPOptions{
 
 连接上限也包含等待认证的连接请求。超出上限的请求不会升级，而是返回 HTTP 503、`Retry-After` 响应头，以及包含 `WEBSOCKET_CAPACITY_EXCEEDED` 代码的 JSON。
 
-在 `BeforeUpgrade` 中验证连接。在 `AuthInterceptor` 上实现以下方法并用 `app.WebSocketUpgradeInterceptor(auth)` 注册。消息钩子在升级后执行。
+先用 `app.Constructor` 注册 `AuthInterceptor`，再用 `app.WebSocketUpgradeInterceptor((*AuthInterceptor)(nil))` 应用，在 `BeforeUpgrade` 中验证连接。
 
 ```go
 func (i *AuthInterceptor) BeforeUpgrade(
@@ -156,19 +162,19 @@ CORS 预检由同时存在的 `OPTIONS`、`Origin` 和 `Access-Control-Request-M
 
 `MaxAge` 是秒数指针：nil 省略响应头，0 明确发送零。`ExposeHeaders` 指定普通响应中公开的响应头，`AllowOrigin` 可以对静态列表未允许的来源进一步判断。允许凭据时不能使用通配来源。
 
-内置 CORS 拦截器没有 `Constructor` 方法，因此通过 `app.Constructor` 注册 `constructor.Custom` 工厂。注册前验证配置，由工厂创建对象。应用时使用 `(*cors.CORSInterceptor)(nil)` 从容器获取实例。
+使用 `constructor.Custom` 注册包级工厂函数 `newCORS`，以便 CLI v0.4.7 在静态检查时识别它。`cors.NewValidated` 在配置无效时返回错误。
 
 ```go
-corsConfig := cors.Config{
-	AllowOrigins:     []string{"https://app.example.com"},
-	AllowCredentials: true,
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowCredentials: true,
+		AllowOrigins:     []string{"https://app.example.com"},
+	})
 }
-if err := cors.ValidateConfig(corsConfig); err != nil {
-	log.Fatal(err)
-}
-app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-	return cors.New(corsConfig)
-}))
+```
+
+```go
+app.Constructor(constructor.Custom(newCORS))
 app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 ```
 
@@ -176,7 +182,7 @@ app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 ### 验证 CORS 预检
 
-将以下独立应用保存为安装 Spine `v0.7.6` 和兼容 Echo 平台的独立 Go 模块中的 `main.go`，然后运行。`Authorization` 已明确列入允许的请求头。
+将以下独立应用保存为安装 Spine `v0.8.0` 和兼容 Echo 平台的独立 Go 模块中的 `main.go`，然后运行。`Authorization` 已明确列入允许的请求头。
 
 ```go
 package main
@@ -198,23 +204,21 @@ func (*Controller) Constructor() *Controller { return &Controller{} }
 func (*Controller) RegisterRoutes(r *api.Registry) {
 	r.GET("/resource", func() httpx.Response[string] { return httpx.Response[string]{Body: "ok"} })
 }
-func main() {
+func newCORS() (*cors.CORSInterceptor, error) {
 	maxAge := 60
-	corsConfig := cors.Config{
+	return cors.NewValidated(cors.Config{
 		AllowOrigins:     []string{"https://app.example.com"},
 		AllowMethods:     []string{"GET"},
 		AllowHeaders:     []string{"Authorization", "Content-Type"},
 		AllowCredentials: true,
 		MaxAge:           &maxAge,
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		log.Fatal(err)
-	}
+	})
+}
+
+func main() {
 	app := spine.New(echoplatform.Option())
 	app.Constructor(constructor.Controller(&Controller{}))
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 	if err := app.Run(boot.Options{Address: ":8080", HTTP: &boot.HTTPOptions{}}); err != nil {
 		log.Fatal(err)

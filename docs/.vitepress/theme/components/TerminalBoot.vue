@@ -11,12 +11,12 @@ const bootLog = [
   'Application process started.',
   'Spine development server is watching application sources.',
   '',
-  '[Bootstrap] Spine version: v0.7.6',
-  '[Bootstrap] Registering constructors (1)',
-  '[Bootstrap] Registering constructor: func() *controller.HealthController',
-  '[Bootstrap] Configuring HTTP routes (1 routes)',
-  '[Bootstrap] Registered HTTP route: (GET) /health',
-  '[Bootstrap] Server listening on: :8080'
+  'INFO Spine version component=bootstrap version=v0.8.0',
+  'INFO registering constructors component=bootstrap count=1',
+  'INFO registering constructor component=bootstrap type="func() *controller.HealthController"',
+  'INFO configuring HTTP routes component=bootstrap count=1',
+  'INFO registered HTTP route component=bootstrap method=GET path=/health',
+  'INFO server listening component=bootstrap addr=[::]:8080'
 ]
 const logs = { ko: bootLog, en: bootLog, ja: bootLog }
 

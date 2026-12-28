@@ -1,10 +1,12 @@
 # プラットフォームと DTO 検証の選択
 
-Spine `v0.7.6` は HTTP、WebSocket、イベント、DTO 検証の公開契約をコアに置き、実装を独立モジュールとして選択します。必要な実装だけをアプリに接続できます。
+Spine `v0.8.0` は HTTP、WebSocket、イベント、DTO 検証の公開契約をコアに置き、実装を独立モジュールとして選択します。必要な実装だけをアプリに接続できます。
+
+[fasthttp (Preview)](/ja/learn/cli/projects#fasthttp) / [PUBLISH_DESTINATIONS](/ja/learn/cli/migration#destinations)
 
 ## CLI で選択する
 
-[インストール手順](/ja/learn/getting-started/installation)に沿って正式版の Spine CLI を導入します。この例では CLI `v0.4.6` とコア `v0.7.6` を使います。
+[インストール手順](/ja/learn/getting-started/installation)に沿って正式版の Spine CLI を導入します。この例では CLI `v0.4.7` とコア `v0.8.0` を使います。
 
 ```sh
 spine new http-app --module example.com/http-app --channel main --platform nethttp --no-interactive
@@ -71,6 +73,10 @@ spine verify
 
 注文側は `config.Publish = true` と `config.Consume = false` を設定し、在庫側は逆にします。Kafka v0.2.0 は `Event` の第 2 引数を論理トピックとして扱います。
 
-アプリが注入する `publish.Publisher` の `Event` はすぐに送信し、全発行先の結果を待ちます。戻り値のエラーを処理してください。後で応答に失敗しても送信済みのイベントは取り消せません。
+アプリが注入する `publish.Publisher` の `Event` はすぐに送信し、選択した発行先の結果を待ちます。戻り値のエラーを処理してください。後で応答に失敗しても送信済みのイベントは取り消せません。
 
 [Kafka](/ja/reference/examples/msa) / [WebSocket](/ja/reference/examples/websocket) / [BeforeUpgrade](/ja/reference/security-configuration) / [DI](/ja/learn/tutorial/5-database)
+
+---
+
+[プロジェクトの作成と更新](/ja/learn/cli/projects) / [React CSR と環境変数](/ja/learn/cli/frontend) / [CLI v0.4.6 から v0.4.7 へ](/ja/learn/cli/migration)

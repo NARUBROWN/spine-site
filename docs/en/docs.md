@@ -6,8 +6,8 @@ description: "Find Spine installation, tutorials, APIs, examples, Preview featur
 
 # Documentation map
 
-Use this map to build your first app or find an API. The documentation targets Spine `v0.7.6`.
+Use this map to build your first app or find an API. The documentation targets Spine `v0.8.0`.
 
-New to Spine? [Install the CLI](/en/learn/getting-started/installation), then follow [First app](/en/learn/getting-started/first-app). For existing apps, start with the [v0.7.6 migration guide](/en/learn/migration/v0.7.6).
+New to Spine? [Install the CLI](/en/learn/getting-started/installation), then follow [First app](/en/learn/getting-started/first-app). For existing apps, start with the [v0.8.0 migration guide](/en/learn/migration/v0.8.0).
 
 <DocumentationMap />

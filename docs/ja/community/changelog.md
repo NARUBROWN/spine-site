@@ -1,10 +1,24 @@
 # リリースノート
 
-現在の API は [0.7.6 移行案内](/ja/learn/migration/v0.7.6)を参照してください。以下の公開情報と過去の記録は各タグの内容です。
+現在の API は [0.8.0 移行案内](/ja/learn/migration/v0.8.0)を参照してください。以下の公開情報と過去の記録は各タグの内容です。
 
 最新タグと次の目標バージョンは[バージョン一覧](/ja/community/versions)で確認してください。
 
 Preview、RC、安定版の選択と公開手順は[リリースチャンネルとインストール](/ja/community/release-channels)を参照してください。
+
+## Spine v0.8.0 / CLI v0.4.7
+
+v0.8.0 では HTTP、WebSocket フレーム、アップグレードの各インターセプターを、グローバルでもルート単位でも `app.Constructor` に登録します。適用時の `&Auth{}` と `(*Auth)(nil)` は型だけを示します。コンテナーが登録済みのインスタンスを渡すため、設定値はコンストラクターで受け取ります。
+
+`spine.WithEventPublishDestinations` でアダプターごとに宛先を設定し、呼び出し単位の選択には `publish.WithAdapters` を使います。宛先に一致する発行先がなければ `publish.ErrDestinationUnrouted`、未知のアダプター名なら `publish.ErrUnknownAdapter` が返ります。
+
+`spine.WithLogger` に `*slog.Logger` を渡せます。HTTP のパニックと未処理の 5xx は `ERROR` として記録されます。終了時間は段階ごとに配分されるため、リクエストやメッセージの処理中に終了を試してください。
+
+CLI v0.4.7 はマウントルートを探索し、net/http の `WithMiddleware` を認識します。`check` と `verify` の書式検査では隠しディレクトリ、入れ子のモジュール、ビルド対象外のファイルを除外します。`update --dry-run` の一時ビルドでは Git 情報を埋め込みません。
+
+[Spine v0.7.6 から v0.8.0 への移行](/ja/learn/migration/v0.8.0) / [CLI v0.4.7](/ja/learn/cli/migration)
+
+[Core v0.8.0](https://github.com/NARUBROWN/spine/releases/tag/v0.8.0) / [CLI v0.4.7](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.7)
 
 ## Spine v0.7.6 / CLI v0.4.6
 
@@ -15,6 +29,12 @@ HTTP はリクエストごとに `spinectx.Ctx`、WebSocket はフレームご�
 CLI v0.4.6 では新規アプリの依存先は CLI のタグで決まります。安定版は `main`、RC は `rc`、Preview は `preview` です。`--channel` で変更できます。
 
 [0.7.6 への移行](/ja/learn/migration/v0.7.6)
+
+CLI v0.4.5 は Preview のみです。安定版 v0.4.6 で Cloud 認証とデプロイ、React のルート `.env` 共有、fasthttp Preview、OpenAPI `--prepare`、WebSocket 登録診断に対応しました。CI とリリースツールは Go に移行しました。
+
+[CLI v0.4.4 から v0.4.6 へ](/ja/learn/cli/migration) / [Spine Cloud の認証とデプロイ](/ja/learn/cli/cloud) / [React CSR と環境変数](/ja/learn/cli/frontend) / [API 仕様の出力](/ja/learn/cli/export)
+
+[CLI v0.4.6](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.6) / [v0.4.4 → v0.4.6](https://github.com/NARUBROWN/spine-cli/compare/v0.4.4...v0.4.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

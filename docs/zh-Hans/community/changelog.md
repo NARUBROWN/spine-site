@@ -1,10 +1,24 @@
 # 发布说明
 
-当前 API 用法参见 [0.7.6 迁移指南](/zh-Hans/learn/migration/v0.7.6)。下方发布信息与历史记录以各自标签为准。
+当前 API 用法参见 [0.8.0 迁移指南](/zh-Hans/learn/migration/v0.8.0)。下方发布信息与历史记录以各自标签为准。
 
 最新标签和下一目标版本请查看[版本概览](/zh-Hans/community/versions)。
 
 Preview、RC、稳定版的选择与发布流程，请参阅[发布渠道与安装](/zh-Hans/community/release-channels)。
+
+## Spine v0.8.0 / CLI v0.4.7
+
+从 v0.8.0 起，HTTP、WebSocket 帧和升级拦截器无论是全局还是路由级都必须通过 `app.Constructor` 注册。应用时 `&Auth{}` 和 `(*Auth)(nil)` 都只标识类型。容器提供已注册的实例，请通过构造方法传入配置。
+
+用 `spine.WithEventPublishDestinations` 为各适配器指定目标，用 `publish.WithAdapters` 为单次调用选择适配器。目标没有匹配项时返回 `publish.ErrDestinationUnrouted`，适配器名称未知时返回 `publish.ErrUnknownAdapter`。
+
+向 `spine.WithLogger` 传入 `*slog.Logger`。HTTP panic 和未处理的 5xx 会记录为 `ERROR`。关闭时间按阶段分配，请在处理请求和消息时测试关闭流程。
+
+CLI v0.4.7 可扫描挂载根目录并识别 net/http 的 `WithMiddleware`。`check` 和 `verify` 的格式检查会跳过隐藏目录、嵌套模块和当前构建排除的文件。`update --dry-run` 临时构建不写入 Git 信息。
+
+[从 Spine v0.7.6 迁移到 v0.8.0](/zh-Hans/learn/migration/v0.8.0) / [CLI v0.4.7](/zh-Hans/learn/cli/migration)
+
+[Core v0.8.0](https://github.com/NARUBROWN/spine/releases/tag/v0.8.0) / [CLI v0.4.7](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.7)
 
 ## Spine v0.7.6 / CLI v0.4.6
 
@@ -15,6 +29,12 @@ HTTP 每个请求使用 `spinectx.Ctx`，WebSocket 每帧使用 `spinectx.WebSoc
 CLI v0.4.6 根据已安装的 CLI 标签选择新项目的依赖渠道。正式版使用 `main`，RC 使用 `rc`，Preview 使用 `preview`。可用 `--channel` 覆盖默认值。
 
 [迁移到 0.7.6](/zh-Hans/learn/migration/v0.7.6)
+
+CLI v0.4.5 仅发布 Preview。正式版 v0.4.6 新增 Cloud 认证与部署、React 根目录 `.env` 共享、fasthttp Preview 支持、OpenAPI `--prepare` 和 WebSocket 注册诊断。CI 与发布工具迁移到 Go。
+
+[CLI v0.4.7](/zh-Hans/learn/cli/migration) / [Spine Cloud 认证与部署](/zh-Hans/learn/cli/cloud) / [React CSR 与环境变量](/zh-Hans/learn/cli/frontend) / [导出 API 规范](/zh-Hans/learn/cli/export)
+
+[CLI v0.4.6](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.6) / [v0.4.4 → v0.4.6](https://github.com/NARUBROWN/spine-cli/compare/v0.4.4...v0.4.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

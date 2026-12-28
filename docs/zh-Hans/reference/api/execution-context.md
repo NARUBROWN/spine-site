@@ -62,6 +62,6 @@ r.WS("/chat", func(ctx spinectx.WebSocketCtx, msg input.Message[ChatMessage]) er
 
 ## publish.Publisher {#event-publishing}
 
-应用注入的 `publish.Publisher` 的 `Event` 会立即发送并等待所有发布端返回结果。请处理返回的错误。后续响应失败也无法撤销已发送的事件。
+应用注入的 `publish.Publisher` 的 `Event` 会立即发送并等待所选发布端返回结果。请处理返回的错误。后续响应失败也无法撤销已发送的事件。
 
-[Kafka](/zh-Hans/reference/examples/msa) / [WebSocket](/zh-Hans/reference/examples/websocket) / [BeforeUpgrade](/zh-Hans/reference/security-configuration) / [DI](/zh-Hans/learn/tutorial/5-database) / [迁移到 0.7.6](/zh-Hans/learn/migration/v0.7.6)
+[Kafka](/zh-Hans/reference/examples/msa) / [WebSocket](/zh-Hans/reference/examples/websocket) / [BeforeUpgrade](/zh-Hans/reference/security-configuration) / [DI](/zh-Hans/learn/tutorial/5-database) / [迁移到 0.8.0](/zh-Hans/learn/migration/v0.8.0)

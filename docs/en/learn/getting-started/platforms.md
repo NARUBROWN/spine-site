@@ -1,10 +1,12 @@
 # Choosing platforms and DTO validation
 
-Spine `v0.7.6` keeps public HTTP, WebSocket, event, and DTO validation contracts in core and selects implementations as independent modules. Connect only the implementations your application needs.
+Spine `v0.8.0` keeps public HTTP, WebSocket, event, and DTO validation contracts in core and selects implementations as independent modules. Connect only the implementations your application needs.
+
+[fasthttp (Preview)](/en/learn/cli/projects#fasthttp) / [PUBLISH_DESTINATIONS](/en/learn/cli/migration#destinations)
 
 ## Choose with the CLI
 
-Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.6` and core `v0.7.6`.
+Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.7` and core `v0.8.0`.
 
 ```sh
 spine new http-app --module example.com/http-app --channel main --platform nethttp --no-interactive
@@ -71,6 +73,10 @@ spine verify
 
 Set `config.Publish = true` and `config.Consume = false` for orders. Reverse both flags for the stock worker. Kafka v0.2.0 uses the second argument of `Event` as the logical topic.
 
-The injected `publish.Publisher` sends immediately. Its `Event` method waits for all publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
+The injected `publish.Publisher` sends immediately. Its `Event` method waits for the selected publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
 
 [Kafka](/en/reference/examples/msa) / [WebSocket](/en/reference/examples/websocket) / [BeforeUpgrade](/en/reference/security-configuration) / [DI](/en/learn/tutorial/5-database)
+
+---
+
+[Create and update projects](/en/learn/cli/projects) / [React CSR and environment variables](/en/learn/cli/frontend) / [Upgrade CLI v0.4.6 to v0.4.7](/en/learn/cli/migration)

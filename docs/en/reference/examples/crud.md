@@ -4,7 +4,7 @@ Build an HTTP API to create, list, retrieve, update, and delete users. The examp
 
 ## Prerequisites
 
-Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.6` and core `v0.7.6`.
+Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.7` and core `v0.8.0`.
 
 Stored users disappear when the server process stops.
 
@@ -425,7 +425,7 @@ func toHTTPError(err error) error {
 
 Replace the entire contents of `internal/application/application.go` with the following code. Register the repository, service, and controller constructors, and connect the five routes. The generated root `main.go` calls `BuildApplication`, `Validate`, and `Run` in that order.
 
-The built-in CORS interceptor has no `Constructor` method, so register a `constructor.Custom` factory with `app.Constructor`. Validate the configuration before registration and let the factory create the object. Apply it with `(*cors.CORSInterceptor)(nil)` to resolve it from the container.
+Register the named factory `newCORS` with `constructor.Custom`. The factory calls `cors.NewValidated` to reject invalid settings. Declare the function at package scope so CLI v0.4.7 can resolve it during static checks.
 
 ```go
 // internal/application/application.go
@@ -446,6 +446,14 @@ import (
 	"github.com/NARUBROWN/spine/pkg/constructor"
 )
 
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowOrigins: []string{"*"},
+		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders: []string{"Content-Type"},
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	engine, err := playground.New()
 	if err != nil {
@@ -458,17 +466,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 		constructor.Controller(&controller.UserController{}),
 	)
 
-	corsConfig := cors.Config{
-		AllowOrigins: []string{"*"},
-		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders: []string{"Content-Type"},
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		return nil, boot.Options{}, err
-	}
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 	return app, boot.Options{

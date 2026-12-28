@@ -4,7 +4,7 @@
 
 ## 开始前的准备
 
-按[安装指南](/zh-Hans/learn/getting-started/installation)安装正式版 Spine CLI。本示例使用 CLI `v0.4.6` 和核心 `v0.7.6`。
+按[安装指南](/zh-Hans/learn/getting-started/installation)安装正式版 Spine CLI。本示例使用 CLI `v0.4.7` 和核心 `v0.8.0`。
 
 要确认消息传递，需要在 `localhost:9092` 运行 Kafka broker，并创建 `order.created` 主题。本示例使用隔离本地环境中的明文连接。库存消费者会记录事件日志，但不会修改实际库存数量。
 
@@ -100,7 +100,7 @@ type OrderCreated struct {
 
 新建 `order-app/src/controller/order_controller.go`，并将 `order-app/internal/application/application.go` 替换为下方代码。继续使用根目录中的 `main.go` 和 `spine.toml`。
 
-应用注入的 `publish.Publisher` 的 `Event` 会立即发送并等待所有发布端返回结果。请处理返回的错误。后续响应失败也无法撤销已发送的事件。
+应用注入的 `publish.Publisher` 的 `Event` 会立即发送并等待所选发布端返回结果。请处理返回的错误。后续响应失败也无法撤销已发送的事件。
 
 ```go
 // order-app/src/controller/order_controller.go
@@ -347,3 +347,7 @@ Kafka 至少传递一次消息，因此同一事件可能再次到达。需要�
 ## 后续步骤
 
 请在[安全配置](/zh-Hans/reference/security-configuration)中查看 Kafka 连接配置。连接实际库存存储库时，应持久化记录事件 ID，并将其与库存修改一起提交。
+
+---
+
+[从 CLI v0.4.6 升级到 v0.4.7](/zh-Hans/learn/cli/migration#destinations)

@@ -4,7 +4,7 @@
 
 ## 开始前的准备
 
-按[安装指南](/zh-Hans/learn/getting-started/installation)安装正式版 Spine CLI。本示例使用 CLI `v0.4.6` 和核心 `v0.7.6`。
+按[安装指南](/zh-Hans/learn/getting-started/installation)安装正式版 Spine CLI。本示例使用 CLI `v0.4.7` 和核心 `v0.8.0`。
 
 服务器进程结束后，保存的用户数据会消失。
 
@@ -425,7 +425,7 @@ func toHTTPError(err error) error {
 
 将 `internal/application/application.go` 的全部内容替换为以下代码。注册存储库、服务和控制器的构造函数，并连接五个路由。生成的根目录 `main.go` 会依次执行 `BuildApplication`、`Validate` 和 `Run`。
 
-内置 CORS 拦截器没有 `Constructor` 方法，因此通过 `app.Constructor` 注册 `constructor.Custom` 工厂。注册前验证配置，由工厂创建对象。应用时使用 `(*cors.CORSInterceptor)(nil)` 从容器获取实例。
+使用 `constructor.Custom` 注册包级工厂函数 `newCORS`，以便 CLI v0.4.7 在静态检查时识别它。`cors.NewValidated` 在配置无效时返回错误。
 
 ```go
 // internal/application/application.go
@@ -446,6 +446,14 @@ import (
 	"github.com/NARUBROWN/spine/pkg/constructor"
 )
 
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowOrigins: []string{"*"},
+		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders: []string{"Content-Type"},
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	engine, err := playground.New()
 	if err != nil {
@@ -458,17 +466,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 		constructor.Controller(&controller.UserController{}),
 	)
 
-	corsConfig := cors.Config{
-		AllowOrigins: []string{"*"},
-		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders: []string{"Content-Type"},
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		return nil, boot.Options{}, err
-	}
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 	return app, boot.Options{

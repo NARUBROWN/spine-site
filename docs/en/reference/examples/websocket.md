@@ -6,7 +6,7 @@ This standalone example echoes to the current connection. Broadcasting needs a s
 
 ```sh
 go mod init example.com/spine-websocket
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
 ```
 
 Save this as `main.go` with Go 1.26 or later. The `r.WS` callback reads each frame from `input.Message[T].Value` and replies to its connection ID through the injected `ws.Sender`.
@@ -114,3 +114,7 @@ Register connection checks with `api.WebSocketUpgradeInterceptors(auth)`. Use `a
 ## References
 
 [Interceptors](/en/reference/api/interceptor) / [Security](/en/reference/security-configuration)
+
+---
+
+[Check and troubleshoot a project](/en/learn/cli/checks)

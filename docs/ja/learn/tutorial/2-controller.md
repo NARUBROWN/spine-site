@@ -8,7 +8,7 @@ Go 1.26 以降と空のディレクトリを用意します。アプリの組み
 
 ```sh
 go mod init example.com/spine-tutorial
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1
 ```
 
 ## 入力元と名前
@@ -142,3 +142,7 @@ curl -i http://localhost:8080/users/id/not-a-number
 ## 次のステップ
 
 [DI](/ja/learn/tutorial/3-dependency-injection) / [OpenAPI](/ja/reference/api/openapi)
+
+---
+
+[コード生成とルート登録](/ja/learn/cli/generate) / [プロジェクトの検査と問題解決](/ja/learn/cli/checks)

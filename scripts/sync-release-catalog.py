@@ -17,7 +17,8 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs/.vitepress/theme/releases/catalog.json"
 REPOSITORIES = (
-    "spine", "spine-cli", "spine-echo-platform", "spine-nethttp-platform", "spine-gorilla-platform",
+    "spine", "spine-cli", "spine-echo-platform", "spine-nethttp-platform",
+    "spine-fasthttp-platform", "spine-gorilla-platform",
     "spine-kafka-platform", "spine-rabbitmq-platform", "spine-nats-platform",
     "spine-validator-playground",
 )
@@ -33,7 +34,7 @@ def version_key(version):
     return (int(major), int(minor), int(patch), {"preview": 0, "rc": 1, None: 2}[channel], int(sequence or 0))
 
 
-def api(path):
+def api(path, *, optional=False):
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "spine-site-release-catalog"}
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
@@ -43,6 +44,8 @@ def api(path):
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
+        if optional and error.code == 404:
+            return None
         raise RuntimeError(f"GitHub 조회 실패: HTTP {error.code}, {path}") from None
 
 
@@ -57,11 +60,14 @@ def collect(name):
     else:
         raise RuntimeError("릴리스 조회 범위를 초과했다: " + name)
     published = {item["tag_name"]: item for item in releases if not item["draft"]}
-    policy = api(name + "/contents/.github/release-policy.json?ref=preview")
-    policy = json.loads(base64.b64decode(policy["content"]))
-    target = policy["next_version"]
-    if TAG.fullmatch(target) is None or TAG.fullmatch(target)[4] is not None:
-        raise ValueError("정식 목표 버전 형식이 잘못됐다: " + name)
+    # fasthttp는 Preview 태그가 있지만 아직 발행 정책 파일이 없다.
+    policy = api(name + "/contents/.github/release-policy.json?ref=preview",
+                 optional=name == "spine-fasthttp-platform")
+    target = None
+    if policy is not None:
+        target = json.loads(base64.b64decode(policy["content"]))["next_version"]
+        if TAG.fullmatch(target) is None or TAG.fullmatch(target)[4] is not None:
+            raise ValueError("정식 목표 버전 형식이 잘못됐다: " + name)
     base = "https://github.com/NARUBROWN/" + name
     tags = []
     for ref in refs:
@@ -81,7 +87,7 @@ def collect(name):
     tags.sort(key=lambda item: version_key(item["version"]), reverse=True)
     return {
         "name": name, "target_version": target,
-        "policy_url": base + "/blob/preview/.github/release-policy.json",
+        "policy_url": base + "/blob/preview/.github/release-policy.json" if target else None,
         "tags_url": base + "/tags", "milestones_url": base + "/milestones",
         "actions_url": base + "/actions", "tags": tags,
     }
@@ -94,7 +100,11 @@ def validate(catalog):
     if [repo["name"] for repo in catalog["repositories"]] != list(REPOSITORIES):
         raise ValueError("대상 저장소 목록과 순서를 확인해야 한다")
     for repo in catalog["repositories"]:
-        version_key(repo["target_version"])
+        if repo["target_version"] is None:
+            if repo["name"] != "spine-fasthttp-platform" or repo["policy_url"] is not None:
+                raise ValueError("발행 정책 누락: " + repo["name"])
+        else:
+            version_key(repo["target_version"])
         for tag in repo["tags"]:
             version_key(tag["version"])
             if tag["channel"] != (TAG.fullmatch(tag["version"])[4] or "stable"):

@@ -1,10 +1,20 @@
 # spine.App API
 
-::: info 0.7.6
-0.7.6 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
+::: info 0.8.0
+0.8.0 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
 :::
 
 アプリの構成、実行、準備済みリソースの所有権を説明します。以下の断片では必要な型と import があるものとします。
+
+## v0.8.0
+
+v0.8.0 では HTTP、WebSocket フレーム、アップグレードの各インターセプターを、グローバルでもルート単位でも `app.Constructor` に登録します。適用時の `&Auth{}` と `(*Auth)(nil)` は型だけを示します。コンテナーが登録済みのインスタンスを渡すため、設定値はコンストラクターで受け取ります。
+
+`spine.WithEventPublishDestinations` でアダプターごとに宛先を設定し、呼び出し単位の選択には `publish.WithAdapters` を使います。宛先に一致する発行先がなければ `publish.ErrDestinationUnrouted`、未知のアダプター名なら `publish.ErrUnknownAdapter` が返ります。
+
+`spine.WithLogger` に `*slog.Logger` を渡せます。HTTP のパニックと未処理の 5xx は `ERROR` として記録されます。終了時間は段階ごとに配分されるため、リクエストやメッセージの処理中に終了を試してください。
+
+[Spine v0.7.6 から v0.8.0 への移行](/ja/learn/migration/v0.8.0)
 
 <span id="platform-options"></span>
 

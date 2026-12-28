@@ -4,7 +4,7 @@
 
 ## 시작 전 준비
 
-[CLI 설치](/ko/learn/getting-started/installation)에서 정식 Spine CLI를 설치하세요. 이 예제는 CLI `v0.4.6`과 코어 `v0.7.6`으로 확인했습니다.
+[CLI 설치](/ko/learn/getting-started/installation)에서 정식 Spine CLI를 설치하세요. 이 예제는 CLI `v0.4.7`과 코어 `v0.8.0`으로 확인했습니다.
 
 저장한 사용자는 서버 프로세스를 종료하면 사라집니다.
 
@@ -425,7 +425,7 @@ func toHTTPError(err error) error {
 
 `internal/application/application.go` 전체를 다음 코드로 교체합니다. 저장소와 서비스, 컨트롤러 생성자를 등록하고 다섯 라우트를 연결합니다. 생성된 루트 `main.go`는 `BuildApplication`, `Validate`, `Run`을 순서대로 실행합니다.
 
-내장 CORS 인터셉터는 `Constructor` 메서드가 없으므로 `constructor.Custom` 팩토리를 `app.Constructor`에 등록합니다. 설정은 등록 전에 검증하고, 팩토리가 객체를 생성하도록 합니다. 적용할 때는 `(*cors.CORSInterceptor)(nil)`로 컨테이너에서 조회합니다.
+CORS는 이름이 있는 팩터리 `newCORS`를 `constructor.Custom`으로 등록합니다. `cors.NewValidated`는 설정이 잘못되면 오류를 반환합니다. CLI v0.4.7의 정적 검사가 팩터리를 찾을 수 있도록 함수는 패키지 수준에 선언하세요.
 
 ```go
 // internal/application/application.go
@@ -446,6 +446,14 @@ import (
 	"github.com/NARUBROWN/spine/pkg/constructor"
 )
 
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowOrigins: []string{"*"},
+		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders: []string{"Content-Type"},
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	engine, err := playground.New()
 	if err != nil {
@@ -458,17 +466,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 		constructor.Controller(&controller.UserController{}),
 	)
 
-	corsConfig := cors.Config{
-		AllowOrigins: []string{"*"},
-		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders: []string{"Content-Type"},
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		return nil, boot.Options{}, err
-	}
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 	return app, boot.Options{

@@ -1,7 +1,7 @@
 # Interceptor API
 
-::: info 0.7.6
-0.7.6 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
+::: info 0.8.0
+0.8.0 API を対象とする文書です。公開タグと対応プラットフォームは[バージョン一覧](/ja/community/versions)で確認してください。
 :::
 
 ## 実行順序 {#order}
@@ -40,7 +40,9 @@ type Interceptor interface {
 
 ## 適用範囲 {#scope}
 
-このサイトの例では、すべてのインターセプターを先に `app.Constructor` に登録します。`Constructor` メソッドを実装した独自のインターセプターは `constructor.Interceptor(&Auth{})` で登録し、適用時は `(*Auth)(nil)` のような typed nil を渡してコンテナーから取得します。適用 API に `&Auth{}` を直接渡すと、現在の実装ではコンストラクターを経由せずにそのオブジェクトが実行されるため使用しません。登録と適用範囲の指定は別の手順です。
+v0.8.0 では HTTP、WebSocket フレーム、アップグレードの各インターセプターを、グローバルでもルート単位でも `app.Constructor` に登録します。適用時の `&Auth{}` と `(*Auth)(nil)` は型だけを示します。コンテナーが登録済みのインスタンスを渡すため、設定値はコンストラクターで受け取ります。
+
+`Validate` または `Prepare` で `INTERCEPTOR_UNREGISTERED` が出たら型を登録します。`INTERCEPTOR_DEPENDENCIES_INVALID` の場合はコンストラクター引数の依存先を確認します。
 
 ```go
 app.Constructor(constructor.Interceptor(&AuthInterceptor{}))

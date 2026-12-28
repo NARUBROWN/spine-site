@@ -1,7 +1,7 @@
 # 執行管線
 
-::: info 0.7.6
-本文以 0.7.6 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
+::: info 0.8.0
+本文以 0.8.0 API 為準。已發布標籤與相容平台請查看[版本列表](/zh-Hant/community/versions)。
 :::
 
 ## 執行順序 {#order}
@@ -44,7 +44,7 @@ type Interceptor interface {
 
 ## 套用範圍 {#scope}
 
-本站範例中，所有攔截器都先透過 `app.Constructor` 註冊。實作 `Constructor` 方法的自訂攔截器使用 `constructor.Interceptor(&Auth{})` 註冊，套用時傳入 `(*Auth)(nil)` 這樣的 typed nil，從容器取得實例。不要直接向套用 API 傳入 `&Auth{}`：目前實作會略過建構方法並直接執行該物件。註冊和指定套用範圍是兩個獨立步驟。
+從 v0.8.0 起，HTTP、WebSocket 訊框和升級攔截器無論是全域或路由層級都必須透過 `app.Constructor` 註冊。套用時 `&Auth{}` 和 `(*Auth)(nil)` 都只代表型別。容器提供已註冊的執行個體，請透過建構方法傳入設定。
 
 ```go
 app.Constructor(constructor.Interceptor(&AuthInterceptor{}))

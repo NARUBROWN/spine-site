@@ -72,6 +72,6 @@ r.WS("/chat", func(ctx spinectx.WebSocketCtx, msg input.Message[ChatMessage]) er
 
 ## publish.Publisher {#event-publishing}
 
-The injected `publish.Publisher` sends immediately. Its `Event` method waits for all publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
+The injected `publish.Publisher` sends immediately. Its `Event` method waits for the selected publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
 
-[Kafka](/en/reference/examples/msa) / [WebSocket](/en/reference/examples/websocket) / [BeforeUpgrade](/en/reference/security-configuration) / [DI](/en/learn/tutorial/5-database) / [Migrate to 0.7.6](/en/learn/migration/v0.7.6)
+[Kafka](/en/reference/examples/msa) / [WebSocket](/en/reference/examples/websocket) / [BeforeUpgrade](/en/reference/security-configuration) / [DI](/en/learn/tutorial/5-database) / [Migrate to 0.8.0](/en/learn/migration/v0.8.0)

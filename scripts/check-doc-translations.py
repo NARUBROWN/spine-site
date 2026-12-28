@@ -234,6 +234,8 @@ def check():
             text = path.read_text(encoding="utf-8")
             if DECORATION.search(text):
                 errors.append(f"{path.relative_to(ROOT)}: 장식용 기호가 남아 있음")
+            if path == DOCS / locale / "learn/cli/agents.md":
+                continue
             if re.search(r"--json\b|--if-match\b|result\.(?:base_hash|changes|diff)", text):
                 errors.append(f"{path.relative_to(ROOT)}: 사람용 문서에 에이전트 옵션이 남아 있음")
     for error in errors:

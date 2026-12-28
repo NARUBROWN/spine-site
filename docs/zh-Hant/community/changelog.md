@@ -1,10 +1,24 @@
 # 版本說明
 
-目前 API 用法參見 [0.7.6 移轉指南](/zh-Hant/learn/migration/v0.7.6)。下方發布資訊與歷史記錄以各自標籤為準。
+目前 API 用法參見 [0.8.0 移轉指南](/zh-Hant/learn/migration/v0.8.0)。下方發布資訊與歷史記錄以各自標籤為準。
 
 最新標籤與下一目標版本請查看[版本概覽](/zh-Hant/community/versions)。
 
 Preview、RC、穩定版的選擇與發佈流程，請參閱[發佈通道與安裝](/zh-Hant/community/release-channels)。
+
+## Spine v0.8.0 / CLI v0.4.7
+
+從 v0.8.0 起，HTTP、WebSocket 訊框和升級攔截器無論是全域或路由層級都必須透過 `app.Constructor` 註冊。套用時 `&Auth{}` 和 `(*Auth)(nil)` 都只代表型別。容器提供已註冊的執行個體，請透過建構方法傳入設定。
+
+用 `spine.WithEventPublishDestinations` 為各介接器指定目的地，用 `publish.WithAdapters` 為單次呼叫選擇介接器。目的地沒有相符項目時回傳 `publish.ErrDestinationUnrouted`，介接器名稱未知時回傳 `publish.ErrUnknownAdapter`。
+
+將 `*slog.Logger` 傳入 `spine.WithLogger`。HTTP panic 和未處理的 5xx 會記錄為 `ERROR`。關閉時間按階段分配，請在處理請求與訊息時測試關閉流程。
+
+CLI v0.4.7 可掃描掛載根目錄並辨識 net/http 的 `WithMiddleware`。`check` 和 `verify` 的格式檢查會略過隱藏目錄、巢狀模組和目前建置排除的檔案。`update --dry-run` 暫時建置不寫入 Git 資訊。
+
+[從 Spine v0.7.6 移轉至 v0.8.0](/zh-Hant/learn/migration/v0.8.0) / [CLI v0.4.7](/zh-Hant/learn/cli/migration)
+
+[Core v0.8.0](https://github.com/NARUBROWN/spine/releases/tag/v0.8.0) / [CLI v0.4.7](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.7)
 
 ## Spine v0.7.6 / CLI v0.4.6
 
@@ -15,6 +29,12 @@ HTTP 每個請求使用 `spinectx.Ctx`，WebSocket 每幀使用 `spinectx.WebSoc
 CLI v0.4.6 依已安裝的 CLI 標籤選擇新專案的相依套件來源。正式版使用 `main`，RC 使用 `rc`，Preview 使用 `preview`。可用 `--channel` 覆寫預設值。
 
 [移轉至 0.7.6](/zh-Hant/learn/migration/v0.7.6)
+
+CLI v0.4.5 僅發布 Preview。正式版 v0.4.6 新增 Cloud 驗證與部署、React 根目錄 `.env` 共用、fasthttp Preview 支援、OpenAPI `--prepare` 和 WebSocket 註冊診斷。CI 與發布工具移轉至 Go。
+
+[CLI v0.4.7](/zh-Hant/learn/cli/migration) / [Spine Cloud 驗證與部署](/zh-Hant/learn/cli/cloud) / [React CSR 與環境變數](/zh-Hant/learn/cli/frontend) / [匯出 API 規格](/zh-Hant/learn/cli/export)
+
+[CLI v0.4.6](https://github.com/NARUBROWN/spine-cli/releases/tag/v0.4.6) / [v0.4.4 → v0.4.6](https://github.com/NARUBROWN/spine-cli/compare/v0.4.4...v0.4.6)
 
 ## Spine v0.7.5 / CLI v0.4.4
 

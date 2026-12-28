@@ -4,7 +4,7 @@ Create an order HTTP service and a stock consumer service, and pass `order.creat
 
 ## Prerequisites
 
-Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.6` and core `v0.7.6`.
+Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.7` and core `v0.8.0`.
 
 To test message delivery, you need a Kafka broker at `localhost:9092` and an `order.created` topic. This example uses a plaintext connection in an isolated local environment. The stock consumer logs events; it does not change actual stock quantities.
 
@@ -100,7 +100,7 @@ type OrderCreated struct {
 
 Create `order-app/src/controller/order_controller.go` and replace `order-app/internal/application/application.go` with the code below. Keep the root `main.go` and `spine.toml` as generated.
 
-The injected `publish.Publisher` sends immediately. Its `Event` method waits for all publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
+The injected `publish.Publisher` sends immediately. Its `Event` method waits for the selected publishers. Handle the returned error. A later response failure cannot undo a confirmed send.
 
 ```go
 // order-app/src/controller/order_controller.go
@@ -347,3 +347,7 @@ A database commit and a broker publish are not a single atomic operation. If dat
 ## Next Steps
 
 See [Security Configuration](/en/reference/security-configuration) for Kafka connection settings. When you connect a real stock repository, persist event IDs and commit them together with stock changes.
+
+---
+
+[Upgrade CLI v0.4.6 to v0.4.7](/en/learn/cli/migration#destinations)

@@ -6,7 +6,7 @@
 
 ```sh
 go mod init example.com/spine-websocket
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
 ```
 
 使用 Go 1.26 或更高版本，将代码保存为 `main.go`。`r.WS` 回调逐帧读取 `input.Message[T].Value`，通过注入的 `ws.Sender` 向指定连接回复。
@@ -114,3 +114,7 @@ socket.onopen = () => socket.send(JSON.stringify({ message: 'hello' }))
 ## 参考
 
 [拦截器](/zh-Hans/reference/api/interceptor) / [安全设置](/zh-Hans/reference/security-configuration)
+
+---
+
+[项目检查与排错](/zh-Hans/learn/cli/checks)

@@ -1,6 +1,6 @@
 {
   "schema_version": "spine.site-releases/v1",
-  "checked_at": "2026-12-27T10:21:33Z",
+  "checked_at": "2026-12-28T00:13:14Z",
   "repositories": [
     {
       "name": "spine",
@@ -1086,6 +1086,32 @@
           "tag_url": "https://github.com/NARUBROWN/spine-nethttp-platform/tree/v0.1.0-preview.1",
           "published_at": null,
           "notes_url": null,
+          "manifest_url": null
+        }
+      ]
+    },
+    {
+      "name": "spine-fasthttp-platform",
+      "target_version": null,
+      "policy_url": null,
+      "tags_url": "https://github.com/NARUBROWN/spine-fasthttp-platform/tags",
+      "milestones_url": "https://github.com/NARUBROWN/spine-fasthttp-platform/milestones",
+      "actions_url": "https://github.com/NARUBROWN/spine-fasthttp-platform/actions",
+      "tags": [
+        {
+          "version": "v0.1.0-preview.2",
+          "channel": "preview",
+          "tag_url": "https://github.com/NARUBROWN/spine-fasthttp-platform/tree/v0.1.0-preview.2",
+          "published_at": "2026-11-17T07:04:47Z",
+          "notes_url": "https://github.com/NARUBROWN/spine-fasthttp-platform/releases/tag/v0.1.0-preview.2",
+          "manifest_url": null
+        },
+        {
+          "version": "v0.1.0-preview.1",
+          "channel": "preview",
+          "tag_url": "https://github.com/NARUBROWN/spine-fasthttp-platform/tree/v0.1.0-preview.1",
+          "published_at": "2026-11-17T06:53:11Z",
+          "notes_url": "https://github.com/NARUBROWN/spine-fasthttp-platform/releases/tag/v0.1.0-preview.1",
           "manifest_url": null
         }
       ]

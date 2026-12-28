@@ -4,7 +4,7 @@
 
 ## 프로젝트 생성
 
-Spine CLI `v0.4.6`으로 앱을 만듭니다. 생성된 `go.mod`에서 코어와 플랫폼 버전을 확인하세요.
+Spine CLI `v0.4.7`로 앱을 만듭니다. 생성된 `go.mod`에서 코어와 플랫폼 버전을 확인하세요.
 
 ```sh
 spine new my-app --module example.com/my-app --channel main --validator playground --no-interactive
@@ -102,7 +102,7 @@ spine generate resource user
 spine --help
 ```
 
-기본 layered-v1의 resource는 조회 골격을 만듭니다. 전체 CRUD와 DB 및 업무 규칙은 직접 구현합니다. 생성기가 추가한 역할 등록을 중복 작성하지 마세요. 컨트롤러의 RegisterRoutes와 Constructor 역할 등록을 확인합니다. 레이아웃별 지원 생성기는 spine --help으로 확인할 수 있습니다.
+`resource`는 domain, repository, service, controller와 DI 등록을 생성합니다. `RegisterRoutes`는 비어 있습니다. 핸들러와 경로, DB 동작은 직접 추가합니다.
 
 ## 검증과 실행
 
@@ -119,3 +119,7 @@ curl http://localhost:8080/health
 ## 다음 단계
 
 [컨트롤러](/ko/learn/tutorial/2-controller) / [DI](/ko/learn/tutorial/3-dependency-injection) / [인터셉터](/ko/learn/tutorial/4-interceptor)
+
+---
+
+[코드 생성과 라우트 등록](/ko/learn/cli/generate) / [AI 에이전트와 자동화](/ko/learn/cli/agents)

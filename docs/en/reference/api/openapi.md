@@ -1,6 +1,6 @@
 # Runtime OpenAPI
 
-Spine `v0.7.6` generates OpenAPI 3.1.2 JSON from registered HTTP routes, handler types, and the validator description contract. The embedded Swagger UI and ReDoc can be served optionally.
+Spine `v0.8.0` generates OpenAPI 3.1.2 JSON from registered HTTP routes, handler types, and the validator description contract. The embedded Swagger UI and ReDoc can be served optionally.
 
 ## Enable generation and configure boot options {#options}
 
@@ -112,7 +112,7 @@ The T in `httpx.Response[T]` describes the response body type. Status codes and 
 Select UIs with `boot.Options.HTTP.OpenAPI.UI`. Set `Enabled: true` and register the UIs; omit `UI` for JSON only. This example pins the stable Echo version. Retain `go.mod` and `go.sum` for reproducibility.
 
 ```bash
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 ```
 
 The following `main.go` is a standalone app that registers the selected UIs. In an existing app, add the imports and `OpenAPI.UI` settings to your current composition.
@@ -214,3 +214,7 @@ See the [Swagger and OpenAPI tutorial](/en/learn/tutorial/8-swagger) for a compl
 ## JSON Schema `if` / `then`
 
 When a validator describes conditional requirements, the request schema includes `if` and `then`. For example, a card number may be required only for card payments. The validator enforces the rule at runtime.
+
+---
+
+[Export API specifications](/en/learn/cli/export)

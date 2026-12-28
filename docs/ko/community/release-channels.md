@@ -1,6 +1,6 @@
 # 릴리스 채널과 설치
 
-현재 API 사용법은 [0.7.6 전환 안내](/ko/learn/migration/v0.7.6)에서 확인하세요. 아래 발행 정보와 과거 릴리스 기록은 각 태그 기준입니다.
+현재 API 사용법은 [0.8.0 전환 안내](/ko/learn/migration/v0.8.0)에서 확인하세요. 아래 발행 정보와 과거 릴리스 기록은 각 태그 기준입니다.
 
 Spine과 CLI는 Preview, RC, 정식(Production) 순서로 릴리스합니다. 새 기능을 먼저 확인할지, 출시 후보를 검증할지, 정식 버전을 사용할지에 따라 CLI 설치 채널을 고르면 됩니다.
 
@@ -49,7 +49,7 @@ RC 브랜치의 현재 코드를 설치합니다. Preview 변경은 승격된 �
 
 ## CLI 채널과 앱 의존성 {#dependencies}
 
-CLI v0.4.6에서 새 앱의 기본 의존성 채널은 설치한 CLI 태그를 따릅니다. 정식은 `main`, RC는 `rc`, Preview는 `preview`입니다. `--channel`로 직접 선택할 수 있습니다.
+CLI v0.4.7에서 새 앱의 기본 의존성 채널은 설치한 CLI 태그를 따릅니다. 정식은 `main`, RC는 `rc`, Preview는 `preview`입니다. `--channel`로 직접 선택할 수 있습니다.
 
 ```bash
 spine new channel-check --module example.com/channel-check --channel main
@@ -95,10 +95,10 @@ CLI는 코어와 별도의 버전과 일정으로 릴리스합니다. 코어 버
 
 ## 버전 고정과 되돌리기 {#pin}
 
-CI와 운영 환경에서는 실제로 발행된 CLI 태그를 고정하고 앱 소스와 `go.mod`, `go.sum`도 함께 버전 관리합니다. CLI 태그는 도구의 코드만 고정합니다. Preview의 동적 레시피는 같은 CLI에서도 `new`나 `update`를 실행할 때 `@preview`를 다시 조회하므로, 앱을 재현할 때는 저장된 소스와 의존성을 사용하세요. 다음은 공개된 정식 CLI `v0.4.6`에 고정하는 예시이며 최신 버전 지정이 아닙니다.
+CI와 운영 환경에서는 실제로 발행된 CLI 태그를 고정하고 앱 소스와 `go.mod`, `go.sum`도 함께 버전 관리합니다. CLI 태그는 도구의 코드만 고정합니다. Preview의 동적 레시피는 같은 CLI에서도 `new`나 `update`를 실행할 때 `@preview`를 다시 조회하므로, 앱을 재현할 때는 저장된 소스와 의존성을 사용하세요. 다음은 공개된 정식 CLI `v0.4.7`에 고정하는 예시이며 최신 버전 지정이 아닙니다.
 
 ```bash
-go install github.com/NARUBROWN/spine-cli/cmd/spine@v0.4.6
+go install github.com/NARUBROWN/spine-cli/cmd/spine@v0.4.7
 spine version
 ```
 
@@ -109,3 +109,7 @@ spine version
 - [첫 번째 앱](/ko/learn/getting-started/first-app)
 - [Spine 릴리스 운영 절차](https://github.com/NARUBROWN/spine/blob/preview/RELEASING.md)
 - [CLI 릴리스 운영 절차](https://github.com/NARUBROWN/spine-cli/blob/preview/release/README.md)
+
+---
+
+[프로젝트 생성과 업데이트](/ko/learn/cli/projects) / [CLI v0.4.6에서 v0.4.7로](/ko/learn/cli/migration)

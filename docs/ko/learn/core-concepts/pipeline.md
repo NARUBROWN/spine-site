@@ -1,7 +1,7 @@
 # 실행 파이프라인
 
-::: info 0.7.6
-0.7.6 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
+::: info 0.8.0
+0.8.0 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
 :::
 
 ## 실행 순서 {#order}
@@ -44,7 +44,7 @@ type Interceptor interface {
 
 ## 적용 범위 {#scope}
 
-이 사이트의 예제에서는 모든 인터셉터를 먼저 `app.Constructor`에 등록합니다. `Constructor` 메서드를 구현한 사용자 인터셉터는 `constructor.Interceptor(&Auth{})`로 등록하고, 적용할 때는 `(*Auth)(nil)`처럼 typed nil을 전달해 컨테이너에서 조회합니다. `&Auth{}`를 적용 API에 직접 전달하면 현재 구현에서는 생성자를 거치지 않은 객체가 실행되므로 사용하지 않습니다. 등록과 적용 범위 지정은 별도 단계입니다.
+v0.8.0부터 HTTP, WebSocket 프레임과 업그레이드 인터셉터는 전역과 라우트 모두 `app.Constructor`에 등록해야 합니다. 적용할 때 `&Auth{}`와 `(*Auth)(nil)`은 모두 타입만 지정합니다. 컨테이너가 등록된 인스턴스를 주입하므로 설정값은 생성자에서 받으세요.
 
 ```go
 app.Constructor(constructor.Interceptor(&AuthInterceptor{}))

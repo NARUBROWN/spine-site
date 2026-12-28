@@ -1,10 +1,20 @@
 # spine.App API
 
-::: info 0.7.6
-0.7.6 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
+::: info 0.8.0
+0.8.0 API 기준의 문서입니다. 설치 가능한 태그와 호환 플랫폼은 [버전 현황](/ko/community/versions)에서 확인하세요.
 :::
 
 앱 조립, 실행과 준비 결과의 소유권을 설명합니다. 아래 코드는 필요한 타입과 import를 갖춘 앱에 적용하는 구성 조각입니다.
+
+## v0.8.0
+
+v0.8.0부터 HTTP, WebSocket 프레임과 업그레이드 인터셉터는 전역과 라우트 모두 `app.Constructor`에 등록해야 합니다. 적용할 때 `&Auth{}`와 `(*Auth)(nil)`은 모두 타입만 지정합니다. 컨테이너가 등록된 인스턴스를 주입하므로 설정값은 생성자에서 받으세요.
+
+`spine.WithEventPublishDestinations`로 어댑터별 목적지를 지정합니다. 특정 호출에만 어댑터를 지정하려면 `publish.WithAdapters`를 사용하세요. 목적지에 맞는 발행자가 없으면 `publish.ErrDestinationUnrouted`, 지정한 어댑터가 없으면 `publish.ErrUnknownAdapter`가 반환됩니다.
+
+`spine.WithLogger`에 `*slog.Logger`를 전달할 수 있습니다. HTTP 패닉과 처리되지 않은 5xx 오류는 `ERROR`로 기록됩니다. 종료 시간은 단계별로 배분되므로 HTTP 요청과 메시지가 처리되는 중에 종료를 시험하세요.
+
+[Spine v0.7.6에서 v0.8.0으로 전환하기](/ko/learn/migration/v0.8.0)
 
 <span id="platform-options"></span>
 

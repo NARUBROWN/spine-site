@@ -6,7 +6,7 @@
 
 ```sh
 go mod init example.com/spine-openapi
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-validator-playground@v0.2.0
 ```
 
 在 BuildApplication 透過 WithValidator 註冊 playground.New()。必填標籤會在請求中自動檢查，並在規格中表示為 required。OpenAPI 本身不驗證請求，任意 DTO Validate 方法也不會自動執行或產生文件。
@@ -102,3 +102,7 @@ spine contract export --format openapi --output openapi.json
 ## JSON Schema `if` / `then`
 
 驗證器提供條件必填規則時，請求結構會包含 `if` 和 `then`。例如，僅在刷卡付款時要求卡號。執行時由驗證器套用規則。
+
+---
+
+[匯出 API 規格](/zh-Hant/learn/cli/export)

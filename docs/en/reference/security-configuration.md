@@ -1,6 +1,12 @@
 # Security configuration
 
-Spine `v0.7.6` applies HTTP and WebSocket size, time, and connection limits. Independent platforms manage broker transport policies. Check the selected platform version and configuration as well.
+Spine `v0.8.0` applies HTTP and WebSocket size, time, and connection limits. Independent platforms manage broker transport policies. Check the selected platform version and configuration as well.
+
+## React CSR / Spine Cloud
+
+Values declared in the root `.env` can reach the browser bundle. Include only public values. Keep database passwords, private keys and tokens in server-only configuration.
+
+[React CSR and environment variables](/en/learn/cli/frontend) / [Sign in and deploy to Spine Cloud](/en/learn/cli/cloud)
 
 ## Configuration validation
 
@@ -130,7 +136,7 @@ If `AllowedOrigins` is empty, browser requests must have the same scheme and hos
 
 Connection requests waiting for authentication count toward the connection limit. Requests above the limit are not upgraded; they receive HTTP 503, a `Retry-After` header, and JSON containing the code `WEBSOCKET_CAPACITY_EXCEEDED`.
 
-Authenticate in `BeforeUpgrade`. Implement the method below on `AuthInterceptor` and register the instance with `app.WebSocketUpgradeInterceptor(auth)`. Message hooks run after the upgrade.
+Register `AuthInterceptor` with `app.Constructor`, apply it with `app.WebSocketUpgradeInterceptor((*AuthInterceptor)(nil))` and authenticate the connection in `BeforeUpgrade`.
 
 ```go
 func (i *AuthInterceptor) BeforeUpgrade(
@@ -156,19 +162,19 @@ A CORS preflight has `OPTIONS`, `Origin`, and `Access-Control-Request-Method`. A
 
 `MaxAge` is a pointer to seconds: nil omits the header and 0 sends an explicit zero. `ExposeHeaders` selects exposed headers on ordinary responses, and `AllowOrigin` can make an additional decision for origins not allowed by the static list. A wildcard origin cannot be combined with credentials.
 
-The built-in CORS interceptor has no `Constructor` method, so register a `constructor.Custom` factory with `app.Constructor`. Validate the configuration before registration and let the factory create the object. Apply it with `(*cors.CORSInterceptor)(nil)` to resolve it from the container.
+Register the named factory `newCORS` with `constructor.Custom`. The factory calls `cors.NewValidated` to reject invalid settings. Declare the function at package scope so CLI v0.4.7 can resolve it during static checks.
 
 ```go
-corsConfig := cors.Config{
-	AllowOrigins:     []string{"https://app.example.com"},
-	AllowCredentials: true,
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowCredentials: true,
+		AllowOrigins:     []string{"https://app.example.com"},
+	})
 }
-if err := cors.ValidateConfig(corsConfig); err != nil {
-	log.Fatal(err)
-}
-app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-	return cors.New(corsConfig)
-}))
+```
+
+```go
+app.Constructor(constructor.Custom(newCORS))
 app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 ```
 
@@ -176,7 +182,7 @@ If a cookie's name, value, path, domain, `SameSite`, or `Priority` is invalid, J
 
 ### Verify CORS preflight
 
-Save this standalone app as `main.go` in a separate Go module with Spine `v0.7.6` and a compatible Echo platform, then run it. `Authorization` is explicitly listed as an allowed header.
+Save this standalone app as `main.go` in a separate Go module with Spine `v0.8.0` and a compatible Echo platform, then run it. `Authorization` is explicitly listed as an allowed header.
 
 ```go
 package main
@@ -198,23 +204,21 @@ func (*Controller) Constructor() *Controller { return &Controller{} }
 func (*Controller) RegisterRoutes(r *api.Registry) {
 	r.GET("/resource", func() httpx.Response[string] { return httpx.Response[string]{Body: "ok"} })
 }
-func main() {
+func newCORS() (*cors.CORSInterceptor, error) {
 	maxAge := 60
-	corsConfig := cors.Config{
+	return cors.NewValidated(cors.Config{
 		AllowOrigins:     []string{"https://app.example.com"},
 		AllowMethods:     []string{"GET"},
 		AllowHeaders:     []string{"Authorization", "Content-Type"},
 		AllowCredentials: true,
 		MaxAge:           &maxAge,
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		log.Fatal(err)
-	}
+	})
+}
+
+func main() {
 	app := spine.New(echoplatform.Option())
 	app.Constructor(constructor.Controller(&Controller{}))
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 	if err := app.Run(boot.Options{Address: ":8080", HTTP: &boot.HTTPOptions{}}); err != nil {
 		log.Fatal(err)

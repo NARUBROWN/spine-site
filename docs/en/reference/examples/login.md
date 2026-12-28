@@ -4,7 +4,7 @@ Build signup and login APIs, then retrieve your profile using the JWT issued at 
 
 ## Prerequisites
 
-Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.6` and core `v0.7.6`.
+Install the stable [Spine CLI](/en/learn/getting-started/installation). This example uses CLI `v0.4.7` and core `v0.8.0`.
 
 This example uses an in-memory store, plaintext password comparison, and a JWT secret hardcoded in the source to teach the authentication flow. Registered users disappear when the server stops. Before using this in a real service, use password hashing and a JWT secret managed through environment variables.
 
@@ -328,7 +328,7 @@ func (c *AuthController) RegisterRoutes(r *api.Registry) {
 
 Replace the entire contents of `internal/application/application.go` with the following code. Register the store and controller constructors, and attach the authentication interceptor only to `/me`. The generated root `main.go` calls `BuildApplication`, `Validate`, and `Run` in that order.
 
-The built-in CORS interceptor has no `Constructor` method, so register a `constructor.Custom` factory with `app.Constructor`. Validate the configuration before registration and let the factory create the object. Apply it with `(*cors.CORSInterceptor)(nil)` to resolve it from the container.
+Register the named factory `newCORS` with `constructor.Custom`. The factory calls `cors.NewValidated` to reject invalid settings. Declare the function at package scope so CLI v0.4.7 can resolve it during static checks.
 
 ```go
 // internal/application/application.go
@@ -349,6 +349,14 @@ import (
 	"github.com/NARUBROWN/spine/pkg/constructor"
 )
 
+func newCORS() (*cors.CORSInterceptor, error) {
+	return cors.NewValidated(cors.Config{
+		AllowOrigins: []string{"*"},
+		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders: []string{"Content-Type", "Authorization"},
+	})
+}
+
 func BuildApplication() (spine.App, boot.Options, error) {
 	engine, err := playground.New()
 	if err != nil {
@@ -357,17 +365,7 @@ func BuildApplication() (spine.App, boot.Options, error) {
 	app := spine.New(echoplatform.Option(), spine.WithValidator(engine))
 	app.Constructor(constructor.Custom(store.NewUserStore), constructor.Interceptor(&interceptor.AuthInterceptor{}), constructor.Controller(&controller.AuthController{}))
 
-	corsConfig := cors.Config{
-		AllowOrigins: []string{"*"},
-		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders: []string{"Content-Type", "Authorization"},
-	}
-	if err := cors.ValidateConfig(corsConfig); err != nil {
-		return nil, boot.Options{}, err
-	}
-	app.Constructor(constructor.Custom(func() *cors.CORSInterceptor {
-		return cors.New(corsConfig)
-	}))
+	app.Constructor(constructor.Custom(newCORS))
 	app.InterceptorFor(boot.InterceptorHTTP, (*cors.CORSInterceptor)(nil))
 
 	return app, boot.Options{

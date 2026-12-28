@@ -6,7 +6,7 @@
 
 ```sh
 go mod init example.com/spine-websocket
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1 github.com/NARUBROWN/spine-gorilla-platform@v0.2.0
 ```
 
 Go 1.26 이상에서 다음 코드를 `main.go`로 저장하세요. `r.WS`는 프레임마다 콜백을 실행합니다. `input.Message[T]`의 `Value`를 읽고 앱이 주입한 `ws.Sender`로 해당 연결에 응답합니다.
@@ -114,3 +114,7 @@ socket.onopen = () => socket.send(JSON.stringify({ message: 'hello' }))
 ## 참조
 
 [인터셉터](/ko/reference/api/interceptor) / [보안 설정](/ko/reference/security-configuration)
+
+---
+
+[프로젝트 검사와 오류 해결](/ko/learn/cli/checks)

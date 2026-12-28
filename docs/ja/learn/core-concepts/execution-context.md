@@ -72,6 +72,6 @@ r.WS("/chat", func(ctx spinectx.WebSocketCtx, msg input.Message[ChatMessage]) er
 
 ## publish.Publisher {#event-publishing}
 
-アプリが注入する `publish.Publisher` の `Event` はすぐに送信し、全発行先の結果を待ちます。戻り値のエラーを処理してください。後で応答に失敗しても送信済みのイベントは取り消せません。
+アプリが注入する `publish.Publisher` の `Event` はすぐに送信し、選択した発行先の結果を待ちます。戻り値のエラーを処理してください。後で応答に失敗しても送信済みのイベントは取り消せません。
 
-[Kafka](/ja/reference/examples/msa) / [WebSocket](/ja/reference/examples/websocket) / [BeforeUpgrade](/ja/reference/security-configuration) / [DI](/ja/learn/tutorial/5-database) / [0.7.6 への移行](/ja/learn/migration/v0.7.6)
+[Kafka](/ja/reference/examples/msa) / [WebSocket](/ja/reference/examples/websocket) / [BeforeUpgrade](/ja/reference/security-configuration) / [DI](/ja/learn/tutorial/5-database) / [0.8.0 への移行](/ja/learn/migration/v0.8.0)

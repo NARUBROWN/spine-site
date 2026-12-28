@@ -1,10 +1,20 @@
 # spine.App API
 
-::: info 0.7.6
-This documentation targets the 0.7.6 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
+::: info 0.8.0
+This documentation targets the 0.8.0 API. Check [available versions](/en/community/versions) for published tags and compatible platforms.
 :::
 
 Application composition, execution, and ownership of prepared resources. The fragments below assume the required application types and imports.
+
+## v0.8.0
+
+`v0.8.0` requires registration through `app.Constructor` for every global and route interceptor, including HTTP, WebSocket frames and upgrades. At the point of use, both `&Auth{}` and `(*Auth)(nil)` identify a type. The container supplies the registered instance and ignores marker fields. Pass configuration through the constructor.
+
+Use `spine.WithEventPublishDestinations` to map destinations to an adapter or `publish.WithAdapters` to select adapters for one call. An unmatched destination returns `publish.ErrDestinationUnrouted`. An unknown adapter name returns `publish.ErrUnknownAdapter`.
+
+Pass a `*slog.Logger` to `spine.WithLogger`. HTTP panics and unhandled 5xx errors produce `ERROR` records. Shutdown now divides the deadline across phases. Test shutdown with requests and messages in flight.
+
+[Migrate from Spine v0.7.6 to v0.8.0](/en/learn/migration/v0.8.0)
 
 <span id="platform-options"></span>
 

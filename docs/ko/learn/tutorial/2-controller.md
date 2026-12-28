@@ -8,7 +8,7 @@ Go 1.26 이상과 빈 디렉터리가 필요합니다. 앱 조립은 BuildApplic
 
 ```sh
 go mod init example.com/spine-tutorial
-go get github.com/NARUBROWN/spine@v0.7.6 github.com/NARUBROWN/spine-echo-platform@v0.2.1
+go get github.com/NARUBROWN/spine@v0.8.0 github.com/NARUBROWN/spine-echo-platform@v0.2.1
 ```
 
 ## 입력 출처와 이름
@@ -142,3 +142,7 @@ curl -i http://localhost:8080/users/id/not-a-number
 ## 다음 단계
 
 [DI](/ko/learn/tutorial/3-dependency-injection) / [OpenAPI](/ko/reference/api/openapi)
+
+---
+
+[코드 생성과 라우트 등록](/ko/learn/cli/generate) / [프로젝트 검사와 오류 해결](/ko/learn/cli/checks)

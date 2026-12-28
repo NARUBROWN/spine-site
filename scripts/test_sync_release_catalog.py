@@ -24,6 +24,14 @@ class CatalogTests(unittest.TestCase):
     def test_runtime_http_platforms_are_in_catalog(self):
         self.assertIn("spine-echo-platform", catalog.REPOSITORIES)
         self.assertIn("spine-nethttp-platform", catalog.REPOSITORIES)
+        self.assertIn("spine-fasthttp-platform", catalog.REPOSITORIES)
+
+    def test_preview_without_policy_has_no_inferred_target(self):
+        with patch.object(catalog, "api", side_effect=[[{"ref": "refs/tags/v0.1.0-preview.2"}], [], None]):
+            repo = catalog.collect("spine-fasthttp-platform")
+        self.assertIsNone(repo["target_version"])
+        self.assertIsNone(repo["policy_url"])
+        self.assertEqual([tag["channel"] for tag in repo["tags"]], ["preview"])
 
     def test_versions_sort_numerically_and_by_channel(self):
         versions = ["v1.0.0-preview.2", "v1.0.0-rc.1", "v1.0.0-preview.10", "v1.0.0", "v1.0.0-preview.1"]

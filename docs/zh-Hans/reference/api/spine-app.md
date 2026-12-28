@@ -1,10 +1,20 @@
 # spine.App API
 
-::: info 0.7.6
-本文以 0.7.6 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
+::: info 0.8.0
+本文以 0.8.0 API 为准。已发布标签和兼容平台请查看[版本列表](/zh-Hans/community/versions)。
 :::
 
 介绍应用组装、执行及准备结果的资源所有权。以下片段假设应用已具备所需类型与导入。
+
+## v0.8.0
+
+从 v0.8.0 起，HTTP、WebSocket 帧和升级拦截器无论是全局还是路由级都必须通过 `app.Constructor` 注册。应用时 `&Auth{}` 和 `(*Auth)(nil)` 都只标识类型。容器提供已注册的实例，请通过构造方法传入配置。
+
+用 `spine.WithEventPublishDestinations` 为各适配器指定目标，用 `publish.WithAdapters` 为单次调用选择适配器。目标没有匹配项时返回 `publish.ErrDestinationUnrouted`，适配器名称未知时返回 `publish.ErrUnknownAdapter`。
+
+向 `spine.WithLogger` 传入 `*slog.Logger`。HTTP panic 和未处理的 5xx 会记录为 `ERROR`。关闭时间按阶段分配，请在处理请求和消息时测试关闭流程。
+
+[从 Spine v0.7.6 迁移到 v0.8.0](/zh-Hans/learn/migration/v0.8.0)
 
 <span id="platform-options"></span>
 
